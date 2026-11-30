@@ -5,7 +5,7 @@ ARG DEBIAN=sid-slim
 
 # --- JS Builder ---
 
-FROM --platform=${BUILDPLATFORM} node:24.22.1 AS js-builder
+FROM --platform=${BUILDPLATFORM} node:24.22.3 AS js-builder
 
 ARG BUILD_JS=0
 
@@ -13,7 +13,7 @@ COPY ./Makefile /src/monita/Makefile
 COPY ./ui /src/monita/ui
 
 RUN if [ "$BUILD_JS" = "1" ]; then \
-    (cd /src/monita/ui && yarn install) && \
+    (cd /src/monita/ui && yarn install --frozen-lockfile) && \
     (cd /src/monita && make build-js) \
     else \
     mkdir -p /src/monita/ui/build; \
