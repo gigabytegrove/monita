@@ -8,6 +8,6 @@ services:
       args:
         BUILD_JS: "1"
         RUN_TESTS: "${MONITA_BUILD_TESTS:-0}"
-        GO_VERSION: "1.26.0"
+        GO_VERSION: "1.27.4"
         MONITA_VERSION: "${MONITA_VERSION:-master-local}"
         MONITA_COMMIT: "${MONITA_COMMIT:-local}"
