@@ -36,6 +36,7 @@ func Run(router http.Handler, conf *config.Configuration) error {
 			log.Fatal().Msg("CertFile and CertKey must be set to use HTTPS when LetsEncrypt is disabled, please set MONITA_SERVER_SSL_CERTFILE and MONITA_SERVER_SSL_CERTKEY")
 		}
 
+		s.TLSConfig = postQuantumTLS(s.TLSConfig)
 		httpsListener, err := startListening("TLS connection", conf.Server.SSL.ListenAddr, conf.Server.SSL.Port, conf.Server.KeepAlivePeriodSeconds)
 		if err != nil {
 			return err
