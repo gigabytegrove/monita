@@ -56,6 +56,17 @@ Monita supports managed updates and manual updates.
 
 Keep Monita current and review release notes before major upgrades.
 
+## Planned cryptographic modernization
+
+Post-quantum readiness is a tracked development item, not a claim of a confirmed vulnerability or completed protection. Planned work:
+
+- Verify the shipped Go runtime and hybrid TLS key exchange on supported direct, proxied and outbound connections.
+- Review update authenticity, signature trust roots and cryptographic agility.
+- Review symmetric secret encryption and retain compatible, sound primitives.
+- Add negotiation and fallback regression tests, and document transport and message-storage boundaries.
+
+Reference: [NIST post-quantum cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography).
+
 ## Deployment recommendations
 
 For internet-facing installations:
