@@ -1,3 +1,8 @@
+## 2.0.6 — 2026-12-06
+
+- Prefer hybrid ML-KEM key establishment in the built-in TLS server, retaining classical interoperability.
+- Update React Router to 8.5.1 and extend the Docker test timeout for slower build environments.
+
 ## 2.0.5 — 2026-11-30
 
 - Upgrade PostgreSQL driver pgx to 5.13.0, addressing GHSA-j38q-h3ph-jjpq and GHSA-95fj-3fxw-g62g; align puddle to 2.2.3.
