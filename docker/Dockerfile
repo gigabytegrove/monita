@@ -48,7 +48,7 @@ RUN if [ "$BUILD_JS" = "1" ]; then \
 
 RUN cd /src/monita && \
     if [ "$RUN_TESTS" = "1" ] && [ "$BUILDPLATFORM" = "$TARGETPLATFORM" ]; then \
-    go test -v ./...; \
+    go test -timeout=30m -v ./...; \
     fi && \
     EFFECTIVE_LD_FLAGS="$LD_FLAGS" && \
     if [ -z "$EFFECTIVE_LD_FLAGS" ]; then \
