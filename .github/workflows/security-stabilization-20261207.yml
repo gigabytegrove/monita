@@ -1,0 +1,36 @@
+name: Security stabilization - source qualification
+on:
+  push:
+    branches: [security/stabilization-20261207]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Resolve and verify exact dependency graph
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          export GOTOOLCHAIN=local
+          go mod tidy
+          go mod verify
+          go list -m all | tee security-modules.txt
+          go test -count=1 ./...
+          go vet ./...
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resolved-security-dependencies
+          path: |
+            go.mod
+            go.sum
+            security-modules.txt
+
