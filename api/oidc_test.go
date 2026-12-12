@@ -592,7 +592,8 @@ func (s *OIDCSuite) Test_CreateClient() {
 	tokenParsed, err := auth.ParseEnhancedToken(client.Token)
 	assert.NoError(s.T(), err)
 	assert.Equal(s.T(), uint(1), client.UserID)
-	assert.Equal(s.T(), uint(auth.CookieMaxAge), client.ExpiresAfterInactivitySeconds)
+	assert.Equal(s.T(), uint(model.DefaultSessionInactivityMinutes * 60), client.ExpiresAfterInactivitySeconds)
+	assert.Equal(s.T(), uint(180 * 24 * 60 * 60), client.ExpiresAfterInactivitySeconds)
 
 	dbClient, err := s.db.GetClientByToken(tokenParsed.PublicForm())
 	assert.NoError(s.T(), err)
