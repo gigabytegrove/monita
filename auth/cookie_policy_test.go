@@ -14,7 +14,7 @@ func TestClientCookieMaxAge(t *testing.T) {
 		{"overflow", ^uint(0), CookieMaxAge},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := clientCookieMaxAge(tt.seconds); got != tt.want {
+			if got := ClientCookieMaxAge(tt.seconds); got != tt.want {
 				t.Fatalf("cookie max age = %d; want %d", got, tt.want)
 			}
 		})

@@ -137,7 +137,7 @@ func (a *SessionAPI) Login(ctx *gin.Context) {
 	}
 	sessionMinutes := policy.SessionInactivityMinutes
 	if sessionMinutes <= 0 {
-		sessionMinutes = auth.CookieMaxAge / 60
+		sessionMinutes = model.DefaultSessionInactivityMinutes
 	}
 	elevatedUntil := time.Now().Add(time.Duration(elevationMinutes) * time.Minute)
 	tokenPublic, tokenPrivate := generateClientToken()

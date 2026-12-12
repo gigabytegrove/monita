@@ -23,9 +23,9 @@ func SetCookie(w http.ResponseWriter, token string, maxAge int, secure bool) {
 	setCookie(w, CookieName, token, maxAge, secure)
 }
 
-// clientCookieMaxAge keeps browser renewal consistent with a client's inactivity policy.
+// ClientCookieMaxAge keeps browser renewal consistent with a client's inactivity policy.
 // Legacy clients with no inactivity expiration use the bounded default cookie lifetime.
-func clientCookieMaxAge(inactivitySeconds uint) int {
+func ClientCookieMaxAge(inactivitySeconds uint) int {
 	if inactivitySeconds == 0 {
 		return CookieMaxAge
 	}

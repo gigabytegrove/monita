@@ -24,7 +24,7 @@ const (
 func defaultSecurityPolicy() model.SecurityPolicy {
 	return model.SecurityPolicy{
 		MinimumPasswordLength:      12,
-		SessionInactivityMinutes:   10080,
+		SessionInactivityMinutes:   model.DefaultSessionInactivityMinutes,
 		ElevationMinutes:           240,
 		RequireMFAForAdmins:        false,
 		RequireMFAForAllLocalUsers: false,

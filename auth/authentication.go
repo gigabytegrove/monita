@@ -272,7 +272,7 @@ func (a *Auth) handleClient(checks ...func(*model.Client) (authState, error)) fu
 			if isCookie {
 				// Match the actual client inactivity policy, not the login default.
 				// Non-expiring legacy clients still receive a bounded rolling cookie.
-				SetCookie(ctx.Writer, originalToken, clientCookieMaxAge(client.ExpiresAfterInactivitySeconds), a.SecureCookie)
+				SetCookie(ctx.Writer, originalToken, ClientCookieMaxAge(client.ExpiresAfterInactivitySeconds), a.SecureCookie)
 			}
 		}
 

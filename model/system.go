@@ -9,6 +9,9 @@ type SystemSetting struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
+// DefaultSessionInactivityMinutes is 180 days for newly issued user sessions.
+const DefaultSessionInactivityMinutes = 180 * 24 * 60
+
 // SecurityPolicy is the effective server-side security policy.
 type SecurityPolicy struct {
 	MinimumPasswordLength      int  `json:"minimumPasswordLength"`

@@ -244,7 +244,7 @@ func (a *OIDCAPI) CallbackHandler() gin.HandlerFunc {
 			http.Error(w, fmt.Sprintf("failed to create client: %v", err), http.StatusInternalServerError)
 			return
 		}
-		auth.SetCookie(w, client.Token, auth.CookieMaxAge, a.SecureCookie)
+		auth.SetCookie(w, client.Token, auth.ClientCookieMaxAge(client.ExpiresAfterInactivitySeconds), a.SecureCookie)
 		// A reverse proxy may have already stripped a url prefix from the URL
 		// without us knowing, we have to make a relative redirect.
 		// We cannot use http.Redirect as this normalizes the Path with r.URL.
@@ -549,7 +549,7 @@ func (a *OIDCAPI) createClient(name string, userID uint) (*model.Client, error) 
 	}
 	sessionMinutes := policy.SessionInactivityMinutes
 	if sessionMinutes <= 0 {
-		sessionMinutes = auth.CookieMaxAge / 60
+		sessionMinutes = model.DefaultSessionInactivityMinutes
 	}
 	elevatedUntil := time.Now().Add(time.Duration(elevationMinutes) * time.Minute)
 	tokenPublic, tokenPrivate := generateClientToken()
