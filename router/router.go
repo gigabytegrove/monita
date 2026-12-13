@@ -287,6 +287,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 	g.Group("/user").Use(authentication.OptionalAdmin).POST("", userHandler.CreateUser)
 
 	g.POST("/auth/local/login", loginRateLimit, sessionHandler.Login)
+	g.POST("/auth/local/client", loginRateLimit, sessionHandler.LoginClient)
 
 	g.OPTIONS("/*any")
 
@@ -575,6 +576,7 @@ func auditAuthentication(db *database.GormDatabase) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		path := ctx.Request.URL.Path
 		isAuthAttempt := path == "/auth/local/login" ||
+			path == "/auth/local/client" ||
 			path == "/auth/ldap/login" ||
 			path == "/auth/passkey/login/verify" ||
 			path == "/auth/oidc/callback"
@@ -605,7 +607,7 @@ func auditAuthentication(db *database.GormDatabase) gin.HandlerFunc {
 			if user, err := db.GetUserByID(*userID); err == nil && user != nil {
 				event.Username = user.Name
 			}
-		} else if path == "/auth/local/login" {
+		} else if path == "/auth/local/login" || path == "/auth/local/client" {
 			if username, _, ok := ctx.Request.BasicAuth(); ok {
 				event.Username = username
 			}

@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/gigabytegrove/monita/auth/password"
 	"github.com/gigabytegrove/monita/mode"
 	"github.com/gigabytegrove/monita/model"
+	"github.com/gigabytegrove/monita/security"
 	"github.com/gigabytegrove/monita/test/testdb"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -148,4 +150,90 @@ func (s *SessionSuite) Test_Logout_Success() {
 	assert.True(s.T(), sessionCookie.MaxAge < 0)
 
 	s.db.AssertClientNotExist(1)
+}
+
+func (s *SessionSuite) nativeLogin(password, code string) {
+	s.ctx.Request = httptest.NewRequest("POST", "/auth/local/client", strings.NewReader("name=Monita+for+Chrome"))
+	s.ctx.Request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	s.ctx.Request.SetBasicAuth("testuser", password)
+	if code != "" {
+		s.ctx.Request.Header.Set("X-Monita-MFA-Code", code)
+	}
+	s.a.LoginClient(s.ctx)
+}
+
+func (s *SessionSuite) Test_NativeLogin_NoMFA() {
+	s.nativeLogin("testpass", "")
+	require.Equal(s.T(), 200, s.recorder.Code)
+	assert.Empty(s.T(), s.recorder.Result().Cookies())
+	assert.Equal(s.T(), "no-store", s.recorder.Header().Get("Cache-Control"))
+	var result model.Client
+	require.NoError(s.T(), json.Unmarshal(s.recorder.Body.Bytes(), &result))
+	token, err := auth.ParseEnhancedToken(result.Token)
+	require.NoError(s.T(), err)
+	client, err := s.db.GetClientByID(result.ID)
+	require.NoError(s.T(), err)
+	require.NotNil(s.T(), client)
+	assert.Equal(s.T(), token.PublicForm(), client.Token)
+	assert.Nil(s.T(), client.ElevatedUntil)
+	assert.False(s.T(), client.MFAAuthenticated)
+	assert.Equal(s.T(), uint(model.DefaultSessionInactivityMinutes * 60), client.ExpiresAfterInactivitySeconds)
+}
+
+func (s *SessionSuite) enrollNativeMFA() {
+	require.NoError(s.T(), s.db.SaveUserMFA(&model.UserMFA{
+		UserID: 1, Enabled: true, Secret: "JBSWY3DPEHPK3PXP",
+		RecoveryHashes: "[\"" + security.HashRecoveryCode("recovery-test-code") + "\"]",
+	}))
+}
+
+func (s *SessionSuite) Test_NativeLogin_Challenge() {
+	s.enrollNativeMFA()
+	s.nativeLogin("testpass", "")
+	require.Equal(s.T(), http.StatusPreconditionRequired, s.recorder.Code)
+	assert.Contains(s.T(), s.recorder.Body.String(), "mfa_required")
+	clients, err := s.db.GetClientsByUser(1)
+	require.NoError(s.T(), err)
+	assert.Empty(s.T(), clients)
+}
+
+func (s *SessionSuite) Test_NativeLogin_RecoveryCode() {
+	s.enrollNativeMFA()
+	policy, err := s.db.GetSecurityPolicy()
+	require.NoError(s.T(), err)
+	policy.RequireMFAForAllLocalUsers = true
+	require.NoError(s.T(), s.db.SaveSecurityPolicy(policy))
+	s.nativeLogin("testpass", "recovery-test-code")
+	require.Equal(s.T(), http.StatusOK, s.recorder.Code)
+	clients, err := s.db.GetClientsByUser(1)
+	require.NoError(s.T(), err)
+	require.Len(s.T(), clients, 1)
+	assert.True(s.T(), clients[0].MFAAuthenticated)
+	assert.Nil(s.T(), clients[0].ElevatedUntil)
+	mfa, err := s.db.GetUserMFA(1)
+	require.NoError(s.T(), err)
+	assert.Equal(s.T(), "[]", mfa.RecoveryHashes)
+}
+
+func (s *SessionSuite) Test_NativeLogin_WrongPassword() {
+	s.enrollNativeMFA()
+	s.nativeLogin("wrong-password", "")
+	require.Equal(s.T(), http.StatusUnauthorized, s.recorder.Code)
+	assert.NotContains(s.T(), s.recorder.Body.String(), "mfa_required")
+	clients, err := s.db.GetClientsByUser(1)
+	require.NoError(s.T(), err)
+	assert.Empty(s.T(), clients)
+}
+
+func (s *SessionSuite) Test_NativeLogin_EnrollmentRequired() {
+	policy, err := s.db.GetSecurityPolicy()
+	require.NoError(s.T(), err)
+	policy.RequireMFAForAllLocalUsers = true
+	require.NoError(s.T(), s.db.SaveSecurityPolicy(policy))
+	s.nativeLogin("testpass", "")
+	require.Equal(s.T(), http.StatusForbidden, s.recorder.Code)
+	assert.Contains(s.T(), s.recorder.Body.String(), "mfa_enrollment_required")
+	clients, err := s.db.GetClientsByUser(1)
+	require.NoError(s.T(), err)
+	assert.Empty(s.T(), clients)
 }

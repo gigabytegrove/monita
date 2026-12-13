@@ -65,7 +65,22 @@ type SessionAPI struct {
 //	    schema:
 //	        $ref: "#/definitions/Error"
 func (a *SessionAPI) Login(ctx *gin.Context) {
+	a.login(ctx, false)
+}
+
+// LoginClient issues a non-elevated native client session without a browser cookie.
+// It uses the same password, MFA, audit and inactivity policy as web login.
+func (a *SessionAPI) LoginClient(ctx *gin.Context) {
+	ctx.Header("Cache-Control", "no-store")
+	a.login(ctx, true)
+}
+
+func (a *SessionAPI) login(ctx *gin.Context, native bool) {
 	if !a.LocalAuthEnabled {
+		if native {
+			ctx.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "local_auth_disabled"})
+			return
+		}
 		ctx.AbortWithError(403, errors.New("local authentication is disabled"))
 		return
 	}
@@ -100,6 +115,10 @@ func (a *SessionAPI) Login(ctx *gin.Context) {
 		return
 	}
 	mfaRequired := (policy.RequireMFAForAdmins && user.Admin) || policy.RequireMFAForAllLocalUsers
+	if native && mfaRequired && (mfa == nil || !mfa.Enabled) {
+		ctx.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "mfa_enrollment_required"})
+		return
+	}
 	mfaAuthenticated := false
 	if mfa != nil && mfa.Enabled {
 		code := auth.MFACodeFromRequest(ctx)
@@ -121,6 +140,10 @@ func (a *SessionAPI) Login(ctx *gin.Context) {
 			_ = a.DB.CreateAuditEvent(&model.AuditEvent{
 				UserID: user.ID, Username: user.Name, Action: "mfa_failed", Target: "local_auth", IPAddress: ctx.ClientIP(),
 			})
+			if native {
+				ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid_mfa_code"})
+				return
+			}
 			ctx.AbortWithError(http.StatusUnauthorized, errors.New("invalid MFA code"))
 			return
 		}
@@ -149,15 +172,24 @@ func (a *SessionAPI) Login(ctx *gin.Context) {
 		ExpiresAfterInactivitySeconds: uint(sessionMinutes * 60),
 		MFAAuthenticated:              mfaAuthenticated,
 	}
+	if native {
+		client.ElevatedUntil = nil
+	}
 	if success := successOrAbort(ctx, 500, a.DB.CreateClient(&client)); !success {
 		return
 	}
 
-	auth.SetCookie(ctx.Writer, tokenPrivate, sessionMinutes*60, a.SecureCookie)
+	if !native {
+		auth.SetCookie(ctx.Writer, tokenPrivate, sessionMinutes*60, a.SecureCookie)
+	}
 	_ = a.DB.CreateAuditEvent(&model.AuditEvent{
 		UserID: user.ID, Username: user.Name, Action: "login_success", Target: "local_auth", IPAddress: ctx.ClientIP(),
 	})
 
+	if native {
+		ctx.JSON(http.StatusOK, gin.H{"id": client.ID, "token": tokenPrivate})
+		return
+	}
 	ctx.JSON(200, &model.CurrentUserExternal{
 		ID:                       user.ID,
 		Name:                     user.Name,
