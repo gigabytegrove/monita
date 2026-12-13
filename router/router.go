@@ -27,7 +27,6 @@ import (
 	"github.com/gigabytegrove/monita/plugin"
 	"github.com/gigabytegrove/monita/security"
 	"github.com/gigabytegrove/monita/ui"
-	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/gigabytegrove/monita/location"
 	"github.com/rs/zerolog/log"
@@ -265,7 +264,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 			ctx.Header(header, value)
 		}
 	})
-	g.Use(cors.New(auth.CorsConfig(conf)))
+	g.Use(auth.CorsMiddleware(conf))
 
 	{
 		g.GET("/plugin", authentication.RequireClient, pluginHandler.GetPlugins)
