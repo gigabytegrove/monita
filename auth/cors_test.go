@@ -52,3 +52,17 @@ func TestEmptyCorsConfigWithResponseHeaders(t *testing.T) {
 		AllowBrowserExtensions: true,
 	}, actual)
 }
+
+func TestDefaultChromeOriginIsExact(t *testing.T) {
+	conf := &config.Configuration{}
+	actual := CorsConfig(conf)
+	assert.True(t, actual.AllowOriginFunc("chrome-extension://kifddkgbegpooapiehbbjabbgcmknnpe"))
+	assert.False(t, actual.AllowOriginFunc("chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))
+	assert.False(t, actual.AllowOriginFunc("https://evil.example"))
+	assert.False(t, actual.AllowCredentials)
+	assert.Contains(t, actual.AllowHeaders, "X-Monita-Key")
+	conf.Server.Cors.AllowOrigins = []string{"https://approved.example"}
+	actual = CorsConfig(conf)
+	assert.False(t, actual.AllowOriginFunc("chrome-extension://kifddkgbegpooapiehbbjabbgcmknnpe"))
+	assert.True(t, actual.AllowOriginFunc("https://approved.example"))
+}
