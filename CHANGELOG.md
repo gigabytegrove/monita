@@ -1,3 +1,13 @@
+## 2.0.8 — 2026-12-24
+
+### Reliable message images
+
+- Show each message image at a readable size, with an in-page viewer for the full-resolution original.
+- When the browser cannot load an image directly, fetch it through the signed-in connection and embed it as base64. If that also fails, show the reason and a Retry button instead of an empty space.
+- Show images in conversation threads and Advanced Search results, where they were missing.
+- Keep images on notifications that Quiet Hours delivers later.
+- Mark attachment downloads as private so shared proxies do not store camera images.
+
 ## 2.0.6 — 2026-12-06
 
 - Prefer hybrid ML-KEM key establishment in the built-in TLS server, retaining classical interoperability.
