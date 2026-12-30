@@ -2,7 +2,7 @@ import React from 'react';
 import {Box, Stack, Typography} from '@mui/material';
 import {Link} from 'react-router';
 import {observer} from 'mobx-react-lite';
-import {ChannelIcon} from '../layout/Navigation';
+import ChannelIcon from '../application/ChannelIcon';
 import {useStores} from '../stores';
 import * as config from '../config';
 

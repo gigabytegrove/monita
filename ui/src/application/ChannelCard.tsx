@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-    Avatar,
     Box,
     Button,
     Chip,
@@ -33,7 +32,7 @@ import {Link} from 'react-router';
 import {useSortable} from '@dnd-kit/sortable';
 import {CSS} from '@dnd-kit/utilities';
 import {IApplication} from '../types';
-import * as config from '../config';
+import ChannelIcon, {usesDefaultImage} from './ChannelIcon';
 import {formatDate} from '../common/TimeAgoFormatter';
 
 interface IProps {
@@ -120,11 +119,7 @@ const ChannelCard = ({
                     </Box>
                 </Tooltip>
 
-                <Avatar
-                    src={config.get('url') + app.image}
-                    variant="rounded"
-                    sx={{width: 46, height: 46, flexShrink: 0}}
-                />
+                <ChannelIcon app={app} size={46} tile />
 
                 <Box sx={{minWidth: 0, flex: 1}}>
                     <Stack
@@ -258,7 +253,7 @@ const ChannelCard = ({
                 </MenuItem>
                 <MenuItem
                     onClick={() => action(fDeleteImage)}
-                    disabled={!canManage || app.image === 'static/defaultapp.png'}>
+                    disabled={!canManage || usesDefaultImage(app.image)}>
                     <ListItemIcon>
                         <ImageNotSupported fontSize="small" />
                     </ListItemIcon>

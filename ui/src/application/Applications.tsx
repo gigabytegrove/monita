@@ -271,6 +271,7 @@ const Applications = observer(() => {
                     initialDefaultPriority={toUpdateApp.defaultPriority}
                     initialRetentionDays={toUpdateApp.retentionDays || 0}
                     initialImage={toUpdateApp.image}
+                    autoAssign={toUpdateApp.autoAssign}
                     fUploadImage={(file) => appStore.uploadImage(toUpdateApp.id, file)}
                     fDeleteImage={() => appStore.deleteImage(toUpdateApp.id)}
                     initialChannelType={

@@ -1,4 +1,4 @@
-const CACHE = 'monita-shell-v7';
+const CACHE = 'monita-shell-v8';
 const SHELL = [
     './',
     './index.html',

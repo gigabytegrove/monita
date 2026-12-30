@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-    Avatar,
     Box,
     Button,
     Collapse,
@@ -14,21 +13,17 @@ import {
     Typography,
 } from '@mui/material';
 import Add from '@mui/icons-material/Add';
-import CampaignOutlined from '@mui/icons-material/CampaignOutlined';
-import ChatBubbleOutline from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import NotificationsNone from '@mui/icons-material/NotificationsNone';
 import NotificationsOff from '@mui/icons-material/NotificationsOff';
 import Public from '@mui/icons-material/Public';
 import {Link, useLocation} from 'react-router';
 import {observer} from 'mobx-react-lite';
 import Logo from '../common/Logo';
+import ChannelIcon from '../application/ChannelIcon';
 import {isChatChannel} from '../application/channelType';
 import {mayAllowPermission, requestPermission} from '../snack/browserNotification';
 import {useStores} from '../stores';
-import * as config from '../config';
-import {IApplication} from '../types';
 import AccountMenu, {AccountMenuProps} from './AccountMenu';
 
 export const navigationWidth = 256;
@@ -59,27 +54,6 @@ const manageItems: NavItem[] = [
     {label: 'Audit log', to: '/audit', adminOnly: true},
     {label: 'Settings', to: '/settings'},
 ];
-
-const usesDefaultImage = (image: string) => !image || image.endsWith('defaultapp.png');
-
-export const ChannelIcon = ({app, size = 22}: {app: IApplication; size?: number}) => {
-    if (!usesDefaultImage(app.image)) {
-        return (
-            <Avatar
-                src={config.get('url') + app.image}
-                variant="rounded"
-                alt=""
-                sx={{width: size, height: size, borderRadius: size / 24}}
-            />
-        );
-    }
-    const Icon = isChatChannel(app)
-        ? ChatBubbleOutline
-        : app.autoAssign
-          ? CampaignOutlined
-          : NotificationsNone;
-    return <Icon sx={{fontSize: size, color: 'primary.main'}} />;
-};
 
 interface IProps extends AccountMenuProps {
     desktop: boolean;

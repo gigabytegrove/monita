@@ -1,6 +1,5 @@
 import React, {useState} from 'react';
 import {
-    Avatar,
     Button,
     Dialog,
     DialogActions,
@@ -15,7 +14,7 @@ import {
     Typography,
 } from '@mui/material';
 import {NumberField} from '../common/NumberField';
-import * as config from '../config';
+import ChannelIcon, {usesDefaultImage} from './ChannelIcon';
 
 interface IProps {
     fClose: VoidFunction;
@@ -33,6 +32,7 @@ interface IProps {
     initialDefaultPriority: number;
     initialRetentionDays: number;
     initialImage: string;
+    autoAssign?: boolean;
     initialChannelType?: 'notification' | 'chat';
 }
 
@@ -42,6 +42,7 @@ export const UpdateApplicationDialog = ({
     initialDefaultPriority,
     initialRetentionDays,
     initialImage,
+    autoAssign = false,
     initialChannelType = 'notification',
     fClose,
     fOnSubmit,
@@ -57,7 +58,7 @@ export const UpdateApplicationDialog = ({
     const [imageBusy, setImageBusy] = useState(false);
 
     const submitEnabled = name.trim().length !== 0;
-    const defaultImage = image === 'static/defaultapp.png';
+    const defaultImage = usesDefaultImage(image);
 
     const submitAndClose = async () => {
         await fOnSubmit(name.trim(), description, defaultPriority, retentionDays, channelType);
@@ -98,11 +99,7 @@ export const UpdateApplicationDialog = ({
                         direction={{xs: 'column', sm: 'row'}}
                         spacing={2}
                         sx={{alignItems: {xs: 'flex-start', sm: 'center'}}}>
-                        <Avatar
-                            src={config.get('url') + image}
-                            variant="rounded"
-                            sx={{width: 72, height: 72, flexShrink: 0}}
-                        />
+                        <ChannelIcon app={{image, channelType, autoAssign}} size={72} tile />
                         <Stack spacing={0.75}>
                             <Typography variant="subtitle2">Channel image</Typography>
                             <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap'}}>

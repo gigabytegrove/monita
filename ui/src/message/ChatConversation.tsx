@@ -3,7 +3,6 @@ import Forum from '@mui/icons-material/Forum';
 import Refresh from '@mui/icons-material/Refresh';
 import Restore from '@mui/icons-material/Restore';
 import Search from '@mui/icons-material/Search';
-import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -14,7 +13,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import React from 'react';
 
-import * as config from '../config';
+import ChannelIcon from '../application/ChannelIcon';
 import {IApplication, IMessage} from '../types';
 import ChatComposer from './ChatComposer';
 import ChatMessage from './ChatMessage';
@@ -145,11 +144,7 @@ const ChatConversation = ({
                         borderColor: 'divider',
                         bgcolor: 'background.paper',
                     }}>
-                    <Avatar
-                        src={config.get('url') + app.image}
-                        variant="rounded"
-                        sx={{width: 42, height: 42}}
-                    />
+                    <ChannelIcon app={app} size={42} tile />
                     <Box sx={{minWidth: 0, flex: 1}}>
                         <Stack direction="row" spacing={0.75} sx={{alignItems: 'center'}}>
                             <Typography variant="h6" noWrap>

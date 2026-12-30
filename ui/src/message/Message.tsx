@@ -22,7 +22,7 @@ import TimeAgo from 'react-timeago';
 import {Markdown} from '../common/Markdown';
 import * as config from '../config';
 import {IMessage, IMessageAcknowledgement, IMessageExtras} from '../types';
-import {ChannelIcon} from '../layout/Navigation';
+import ChannelIcon from '../application/ChannelIcon';
 import {useStores} from '../stores';
 import AcknowledgeActions from './AcknowledgeActions';
 import MessageCollaboration from './MessageCollaboration';
