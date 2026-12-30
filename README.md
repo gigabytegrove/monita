@@ -80,8 +80,9 @@ docker compose up -d
 At minimum, set a secure administrator password in `.env`:
 
 ```env
-MONITA_DEFAULTUSER_NAME=admin
-MONITA_DEFAULTUSER_PASS=CHANGE-THIS-PASSWORD
+# Optional. Leave these out to create the first account in the setup wizard.
+# MONITA_DEFAULTUSER_NAME=admin
+# MONITA_DEFAULTUSER_PASS=
 ```
 
 By default, the Web UI is available on:

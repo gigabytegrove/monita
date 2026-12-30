@@ -230,7 +230,7 @@ const MessageSearchDialog = ({open, onClose, initialApplicationId}: Props) => {
                                         <Typography sx={{fontWeight: 700}}>
                                             {message.title || appStore.getName(message.appid)}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" color="textSecondary">
                                             {appStore.getName(message.appid)}
                                             {message.senderName ? ' · ' + message.senderName : ''}
                                             {' · '}

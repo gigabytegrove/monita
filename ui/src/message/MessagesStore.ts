@@ -206,7 +206,14 @@ export class MessagesStore {
                 Object.values(states).forEach((state) => {
                     const match = state.messages.find((item) => item.id === message.id);
                     if (match) {
+                        const count = match.acknowledgementCount || 0;
+                        const change = match.acknowledged === acknowledged ? 0 : 1;
                         match.acknowledged = acknowledged;
+                        match.acknowledgementCount = Math.max(
+                            0,
+                            acknowledged ? count + change : count - change
+                        );
+                        match.acknowledgedByAnyone = match.acknowledgementCount > 0;
                     }
                 });
             };
@@ -215,6 +222,18 @@ export class MessagesStore {
         });
         this.clearCache();
         this.snack(acknowledged ? 'Message acknowledged' : 'Acknowledgement removed');
+    };
+
+    @action
+    public setStatus = (message: IMessage, status: 'open' | 'resolved') => {
+        [this.state, this.archivedState].forEach((states) =>
+            Object.values(states).forEach((state) => {
+                const match = state.messages.find((item) => item.id === message.id);
+                if (match) match.collaboration = {...match.collaboration, status};
+            })
+        );
+        this.clearCache();
+        this.snack(status === 'resolved' ? 'Resolved' : 'Reopened');
     };
 
     public sendChatMessage = async (

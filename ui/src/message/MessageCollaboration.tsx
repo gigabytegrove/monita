@@ -267,7 +267,7 @@ const MessageCollaboration = ({message, onChanged}: Props) => {
                 <DialogTitle>Reply</DialogTitle>
                 <DialogContent>
                     <Stack spacing={1.5} sx={{pt: 1}}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                             Replying to {message.title || 'message'}. Use @username to mention a
                             Channel member.
                         </Typography>
@@ -311,7 +311,7 @@ const MessageCollaboration = ({message, onChanged}: Props) => {
                                     <Typography sx={{fontWeight: 700}}>
                                         {item.senderName || item.title}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" color="textSecondary">
                                         {new Date(item.date).toLocaleString()}
                                     </Typography>
                                 </Stack>
@@ -324,7 +324,7 @@ const MessageCollaboration = ({message, onChanged}: Props) => {
                             </Box>
                         ))}
                         {thread?.length === 0 && (
-                            <Typography color="text.secondary">No thread messages.</Typography>
+                            <Typography color="textSecondary">No thread messages.</Typography>
                         )}
                     </Stack>
                 </DialogContent>

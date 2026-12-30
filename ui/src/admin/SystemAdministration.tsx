@@ -106,7 +106,7 @@ const SystemAdministration = () => {
                 subtitle="Apply consistent password, session, MFA, and audit-retention requirements."
                 action={<Security color="action" />}>
                 {!policy ? (
-                    <Typography color="text.secondary">Loading security policy…</Typography>
+                    <Typography color="textSecondary">Loading security policy…</Typography>
                 ) : (
                     <Stack spacing={2}>
                         <TextField
@@ -222,7 +222,7 @@ const SystemAdministration = () => {
                 subtitle="Current server state and pending notification work."
                 action={<Assessment color="action" />}>
                 {!operations ? (
-                    <Typography color="text.secondary">Loading operations status…</Typography>
+                    <Typography color="textSecondary">Loading operations status…</Typography>
                 ) : (
                     <Box
                         sx={{
@@ -251,7 +251,7 @@ const SystemAdministration = () => {
                             <Box
                                 key={String(label)}
                                 sx={{border: 1, borderColor: 'divider', borderRadius: 2, p: 1.5}}>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" color="textSecondary">
                                     {label}
                                 </Typography>
                                 <Typography variant="h5">{value}</Typography>
@@ -273,7 +273,7 @@ const SystemAdministration = () => {
                 subtitle="Review and revoke active client/browser sessions across all users."
                 action={<Devices color="action" />}>
                 {sessions.length === 0 ? (
-                    <Typography color="text.secondary">No active sessions.</Typography>
+                    <Typography color="textSecondary">No active sessions.</Typography>
                 ) : (
                     <Stack spacing={1}>
                         {sessions.map((session) => (
@@ -291,10 +291,10 @@ const SystemAdministration = () => {
                                         <Typography sx={{fontWeight: 700}}>
                                             {session.username || 'User #' + session.userId}
                                         </Typography>
-                                        <Typography variant="body2" color="text.secondary">
+                                        <Typography variant="body2" color="textSecondary">
                                             {session.name}
                                         </Typography>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" color="textSecondary">
                                             Last used:{' '}
                                             {session.lastUsed
                                                 ? new Date(session.lastUsed).toLocaleString()
@@ -373,7 +373,7 @@ const SystemAdministration = () => {
                             Download Diagnostics
                         </Button>
                     </Stack>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                         Full backups include the database snapshot, encrypted-integration key,
                         uploaded images, attachments, plugins, and other persistent data. Restore
                         files are validated before they are accepted.

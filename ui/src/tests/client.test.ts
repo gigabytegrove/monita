@@ -1,6 +1,14 @@
 import {Page} from 'puppeteer';
 import {newTest, MonitaTest} from './setup';
-import {count, innerText, waitForExists, waitToDisappear, clearField, ClientCol} from './utils';
+import {
+    count,
+    innerText,
+    waitForExists,
+    waitToDisappear,
+    clearField,
+    ClientCol,
+    openManaged,
+} from './utils';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import * as auth from './authentication';
 
@@ -71,7 +79,7 @@ const $tokenDialog = selector.form('#token-dialog');
 describe('Client', () => {
     it('does login', async () => await auth.login(page));
     it('navigates to clients', async () => {
-        await page.click('#navigate-clients');
+        await openManaged(page, '#navigate-clients');
         await waitForExists(page, selector.heading(), 'Clients');
     });
     it('has changed url', async () => {

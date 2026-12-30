@@ -83,7 +83,7 @@ const Clients = observer(() => {
                             },
                         }}
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="textSecondary">
                         {filteredClients.length} shown
                     </Typography>
                 </Stack>

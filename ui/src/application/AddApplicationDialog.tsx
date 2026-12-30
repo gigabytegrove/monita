@@ -137,7 +137,7 @@ export const AddApplicationDialog = ({fClose, fOnSubmit}: IProps) => {
                                     Remove image
                                 </Button>
                             </Stack>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" color="textSecondary">
                                 Optional. PNG, JPG, JPEG, or GIF.
                             </Typography>
                         </Stack>
@@ -176,7 +176,7 @@ export const AddApplicationDialog = ({fClose, fOnSubmit}: IProps) => {
                                 <Typography variant="subtitle1" sx={{fontWeight: 700}}>
                                     Membership
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" color="textSecondary">
                                     Global Channels are automatically assigned to every current and
                                     future user.
                                 </Typography>
@@ -236,7 +236,7 @@ export const AddApplicationDialog = ({fClose, fOnSubmit}: IProps) => {
                                             }
                                             label="Two-way Chat Channel"
                                         />
-                                        <Typography variant="body2" color="text.secondary">
+                                        <Typography variant="body2" color="textSecondary">
                                             Chat Channels use the conversation interface in Monita
                                             desktop and mobile clients instead of the notification
                                             feed.

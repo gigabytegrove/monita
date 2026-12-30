@@ -291,6 +291,19 @@ func (s *ClientSuite) Test_ElevateClient_expectSuccess() {
 	assert.WithinRange(s.T(), *client.ElevatedUntil, before.Add(15*time.Minute), after.Add(15*time.Minute))
 }
 
+func (s *ClientSuite) Test_ElevateClient_negativeDurationEndsElevation() {
+	s.db.User(5).Client(8)
+	test.WithUser(s.ctx, 5)
+	until := time.Now().Add(time.Hour)
+	assert.NoError(s.T(), s.db.UpdateClientElevatedUntil(8, &until))
+	s.withElevateRequest(8, -1)
+	s.a.ElevateClient(s.ctx)
+	assert.Equal(s.T(), 204, s.ctx.Writer.Status())
+	client, err := s.db.GetClientByID(8)
+	assert.NoError(s.T(), err)
+	assert.Nil(s.T(), client.ElevatedUntil)
+}
+
 func (s *ClientSuite) Test_ElevateClient_clampsToSecurityPolicy() {
 	s.db.User(5).Client(8)
 	policy, err := s.db.GetSecurityPolicy()

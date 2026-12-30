@@ -326,7 +326,17 @@ func (a *ClientAPI) ElevateClient(ctx *gin.Context) {
 			maxSeconds = 4 * 60 * 60
 		}
 		durationSeconds := params.DurationSeconds
-		if durationSeconds <= 0 || durationSeconds > maxSeconds {
+		// "Cancel elevation" sends a negative duration. It ends the elevation
+		// now and must never fall through to the policy maximum.
+		if durationSeconds < 0 {
+			if err := a.DB.UpdateClientElevatedUntil(client.ID, nil); err != nil {
+				ctx.AbortWithError(500, err)
+				return
+			}
+			ctx.Status(204)
+			return
+		}
+		if durationSeconds == 0 || durationSeconds > maxSeconds {
 			durationSeconds = maxSeconds
 		}
 		elevatedUntil := time.Now().Add(time.Duration(durationSeconds) * time.Second)

@@ -54,7 +54,6 @@ export class SnackManager {
             message: `${heading} — ${preview(message)}`,
             variant: mentioned ? 'warning' : 'info',
             autoHideDuration: mentioned ? 10000 : 7000,
-            anchorOrigin: {vertical: 'top', horizontal: 'right'},
             preventDuplicate: false,
             action: (key) =>
                 React.createElement(

@@ -128,7 +128,7 @@ export const UpdateApplicationDialog = ({
                                     Remove image
                                 </Button>
                             </Stack>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" color="textSecondary">
                                 PNG, JPG, JPEG, or GIF.
                             </Typography>
                         </Stack>

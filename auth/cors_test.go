@@ -82,6 +82,7 @@ func TestNativeExtensionCORS(t *testing.T) {
 		{"firefox login", "moz-extension://01234567-89ab-cdef-0123-456789abcdef", "POST", "/auth/local/client", "", "", "", "", 401, true},
 		{"explicit header", "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "GET", "/application", "invalid-test-proof", "", "", "", 401, true},
 		{"login preflight", "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "OPTIONS", "/auth/local/client", "", "", "POST", "authorization,content-type,x-monita-mfa-code", 204, true},
+		{"pairing preflight", "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "OPTIONS", "/pairing/redeem", "", "", "POST", "content-type", 204, true},
 		{"api preflight", "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "OPTIONS", "/application", "", "", "GET", "x-monita-key", 204, true},
 		{"cookie request", "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "GET", "/application", "invalid-test-proof", "monita-client-token=test", "", "", 403, false},
 		{"web login unchanged", "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "POST", "/auth/local/login", "", "", "", "", 403, false},

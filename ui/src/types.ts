@@ -27,6 +27,32 @@ export interface IClient {
     createdAt: string;
     expiresAfterInactivitySeconds: number;
     expiresAt: string | null;
+    kind?: 'android' | 'chrome' | 'home-assistant' | 'web' | 'other';
+    appVersion?: string;
+}
+
+export interface IUpcomingItem {
+    type: 'escalation' | 'schedule' | 'digest';
+    at: string;
+    title: string;
+    channelId?: number;
+    channelName?: string;
+    messageId?: number;
+    target?: string;
+    count?: number;
+}
+
+export interface IPairingCode {
+    id: number;
+    code: string;
+    expiresAt: string;
+    publicUrl: string;
+}
+
+export interface IPairingStatus {
+    used: boolean;
+    expired: boolean;
+    clientName?: string;
 }
 
 export interface IPlugin {

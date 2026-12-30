@@ -88,7 +88,7 @@ const Groups = observer(() => {
                             },
                         }}
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="textSecondary">
                         {filtered.length} shown
                     </Typography>
                 </Stack>
@@ -142,7 +142,7 @@ const Groups = observer(() => {
                 </Table>
 
                 {filtered.length === 0 && (
-                    <Typography color="text.secondary" sx={{py: 3, textAlign: 'center'}}>
+                    <Typography color="textSecondary" sx={{py: 3, textAlign: 'center'}}>
                         No groups match your search.
                     </Typography>
                 )}
@@ -304,7 +304,7 @@ const MembersDialog = observer(({group, fClose}: {group: IUserGroup; fClose: Voi
 
                     <Stack spacing={0.5}>
                         {members.length === 0 && (
-                            <Typography color="text.secondary">
+                            <Typography color="textSecondary">
                                 This group has no members yet.
                             </Typography>
                         )}
@@ -323,7 +323,7 @@ const MembersDialog = observer(({group, fClose}: {group: IUserGroup; fClose: Voi
                                         {member.displayName || member.name}
                                     </Typography>
                                     {member.displayName && (
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" color="textSecondary">
                                             {member.name}
                                         </Typography>
                                     )}

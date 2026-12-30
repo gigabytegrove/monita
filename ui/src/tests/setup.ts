@@ -164,6 +164,7 @@ const startMonita = (
     const monita = spawn(filename, ['serve'], {
         env: {
             MONITA_SERVER_PORT: '' + port,
+            MONITA_DEFAULTUSER_PASS: 'admin',
             MONITA_DATABASE_CONNECTION: 'file::memory:?mode=memory&cache=shared',
             MONITA_PLUGINSDIR: pluginDir,
             NODE_ENV: process.env.NODE_ENV,

@@ -1,6 +1,6 @@
 import {Page} from 'puppeteer';
 import {newTest, MonitaTest} from './setup';
-import {clickByText, ClientCol, count, waitForExists, waitToDisappear} from './utils';
+import {clickByText, ClientCol, count, waitForExists, waitToDisappear, openManaged} from './utils';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import * as auth from './authentication';
 import * as selector from './selector';
@@ -46,7 +46,7 @@ describe('Elevation', () => {
 
     describe('setup', () => {
         it('navigates to clients', async () => {
-            await page.click('#navigate-clients');
+            await openManaged(page, '#navigate-clients');
             await waitForExists(page, selector.heading(), 'Clients');
         });
         it('creates a test client', async () => {

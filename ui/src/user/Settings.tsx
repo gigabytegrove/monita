@@ -210,7 +210,7 @@ const NotificationPreferences = () => {
                 title="Notification Preferences"
                 subtitle="Choose when and how Monita notifies you."
                 action={<NotificationsNone color="action" />}>
-                <Typography color="text.secondary">Loading notification preferences…</Typography>
+                <Typography color="textSecondary">Loading notification preferences…</Typography>
             </SurfaceCard>
         );
     }
@@ -619,7 +619,7 @@ const PasskeySettings = () => {
                 action={<Key color="action" />}>
                 <Stack spacing={2}>
                     {items.length === 0 ? (
-                        <Typography color="text.secondary">No passkeys are registered.</Typography>
+                        <Typography color="textSecondary">No passkeys are registered.</Typography>
                     ) : (
                         <Stack spacing={1}>
                             {items.map((item) => (
@@ -637,7 +637,7 @@ const PasskeySettings = () => {
                                     }}>
                                     <Box>
                                         <Typography sx={{fontWeight: 700}}>{item.name}</Typography>
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" color="textSecondary">
                                             Added {new Date(item.createdAt).toLocaleString()}
                                             {item.lastUsedAt
                                                 ? ' · Last used ' +
@@ -694,7 +694,7 @@ const ChangePasswordForm = () => {
 
     if (!localAuthEnabled) {
         return (
-            <Typography color="text.secondary">
+            <Typography color="textSecondary">
                 Password sign-in is disabled on this server.
             </Typography>
         );

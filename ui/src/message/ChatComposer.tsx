@@ -334,7 +334,7 @@ const ChatComposer = ({appId, channelName, fOnSubmit, fOnTyping}: IProps) => {
                                 <Typography variant="body2" sx={{fontWeight: 750}}>
                                     {user.displayName || user.name}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" color="textSecondary">
                                     @{user.name}
                                 </Typography>
                             </Box>
@@ -437,7 +437,7 @@ const ChatComposer = ({appId, channelName, fOnSubmit, fOnTyping}: IProps) => {
             </Stack>
             <Typography
                 variant="caption"
-                color="text.secondary"
+                color="textSecondary"
                 sx={{display: {xs: 'none', sm: 'block'}, pl: 6.5, pt: 0.5}}>
                 Enter to send · Shift+Enter for a new line · @ to mention someone
             </Typography>

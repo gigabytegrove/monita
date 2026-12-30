@@ -34,7 +34,7 @@ const SurfaceCard = ({title, subtitle, action, children}: IProps) => (
                 <Box>
                     {title && <Typography variant="h6">{title}</Typography>}
                     {subtitle && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                             {subtitle}
                         </Typography>
                     )}

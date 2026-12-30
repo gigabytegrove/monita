@@ -24,12 +24,7 @@ import History from '@mui/icons-material/History';
 import DefaultPage from '../common/DefaultPage';
 import SurfaceCard from '../common/SurfaceCard';
 import ConfirmDialog from '../common/ConfirmDialog';
-import {
-    PriorityField,
-    TimeOfDayField,
-    TimezoneField,
-    priorityLabel,
-} from '../common/NotificationFields';
+import {PriorityField, TimeOfDayField, TimezoneField} from '../common/NotificationFields';
 import * as config from '../config';
 import {useStores} from '../stores';
 import {
@@ -42,6 +37,8 @@ import {
 
 const api = (path: string) => config.get('url') + path;
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+const minutes = (count: number) => count + (count === 1 ? ' minute' : ' minutes');
 
 const channelName = (channels: Array<{id: number; name: string}>, id: number): string =>
     channels.find((channel) => channel.id === id)?.name || 'Unknown Channel';
@@ -131,7 +128,7 @@ const Automation = () => {
                     </Button>
                 }>
                 {schedules.length === 0 ? (
-                    <Typography color="text.secondary">
+                    <Typography color="textSecondary">
                         No scheduled notifications have been created.
                     </Typography>
                 ) : (
@@ -188,7 +185,7 @@ const Automation = () => {
                     </Button>
                 }>
                 {escalations.length === 0 ? (
-                    <Typography color="text.secondary">
+                    <Typography color="textSecondary">
                         No escalation rules have been created.
                     </Typography>
                 ) : (
@@ -200,28 +197,24 @@ const Automation = () => {
                                 title={item.name}
                                 enabled={item.enabled}
                                 subtitle={
+                                    'When ' +
                                     channelName(channels, item.sourceApplicationId) +
-                                    ' → ' +
-                                    escalationTargetName(item, channels, users, groups)
+                                    ' gets a message at priority ' +
+                                    item.minPriority +
+                                    ' or higher and nobody acknowledges it for ' +
+                                    minutes(item.delayMinutes) +
+                                    ', send it to ' +
+                                    escalationTargetName(item, channels, users, groups) +
+                                    '.'
                                 }
                                 detail={
-                                    'After ' +
-                                    item.delayMinutes +
-                                    ' minute' +
-                                    (item.delayMinutes === 1 ? '' : 's') +
-                                    ' if priority is ' +
-                                    priorityLabel(item.minPriority) +
-                                    ' (' +
-                                    item.minPriority +
-                                    ') or higher and the message is still unacknowledged.' +
-                                    (item.repeatMinutes > 0 && item.maxRepeats > 0
-                                        ? ' Repeats every ' +
-                                          item.repeatMinutes +
-                                          ' minutes up to ' +
+                                    item.repeatMinutes > 0 && item.maxRepeats > 0
+                                        ? 'Then again every ' +
+                                          minutes(item.repeatMinutes) +
+                                          ', up to ' +
                                           item.maxRepeats +
-                                          ' additional time' +
-                                          (item.maxRepeats === 1 ? '.' : 's.')
-                                        : '')
+                                          (item.maxRepeats === 1 ? ' time.' : ' times.')
+                                        : 'Sent once.'
                                 }
                                 onEdit={() => setEscalationEdit(item)}
                                 onDelete={async () => {
@@ -262,7 +255,7 @@ const Automation = () => {
                     <DialogTitle>{scheduleHistory.schedule.name} · Run History</DialogTitle>
                     <DialogContent>
                         {scheduleHistory.runs.length === 0 ? (
-                            <Typography color="text.secondary">
+                            <Typography color="textSecondary">
                                 This schedule has not run yet.
                             </Typography>
                         ) : (
@@ -284,9 +277,7 @@ const Automation = () => {
                                                 <Typography sx={{fontWeight: 600}}>
                                                     {new Date(run.scheduledFor).toLocaleString()}
                                                 </Typography>
-                                                <Typography
-                                                    variant="caption"
-                                                    color="text.secondary">
+                                                <Typography variant="caption" color="textSecondary">
                                                     Started{' '}
                                                     {new Date(run.startedAt).toLocaleString()}
                                                 </Typography>
@@ -391,10 +382,10 @@ const AutomationRow = ({
                             label={enabled ? 'Enabled' : 'Disabled'}
                         />
                     </Stack>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                         {subtitle}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="textSecondary">
                         {detail}
                     </Typography>
                 </Box>

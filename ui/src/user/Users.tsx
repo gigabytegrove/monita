@@ -116,7 +116,7 @@ const Users = observer(() => {
                             },
                         }}
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="textSecondary">
                         {filteredUsers.length} shown
                     </Typography>
                 </Stack>

@@ -108,10 +108,10 @@ const Plugins = observer(() => {
                                     <Typography sx={{fontWeight: 700}}>
                                         {entry.name} · {entry.version}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" color="textSecondary">
                                         {entry.description}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" color="textSecondary">
                                         {entry.modulePath}
                                     </Typography>
                                 </Stack>
@@ -162,7 +162,7 @@ const Plugins = observer(() => {
                 </Stack>
 
                 {filteredPlugins.length === 0 && (
-                    <Typography color="text.secondary" sx={{py: 3, textAlign: 'center'}}>
+                    <Typography color="textSecondary" sx={{py: 3, textAlign: 'center'}}>
                         No plugins match this search or filter.
                     </Typography>
                 )}
@@ -245,7 +245,7 @@ const PluginInstallDialog = observer(({fClose}: {fClose: VoidFunction}) => {
             <DialogContent>
                 {!elevateStore.elevated ? (
                     <Stack spacing={2} sx={{pt: 0.5}}>
-                        <Typography color="text.secondary">
+                        <Typography color="textSecondary">
                             Plugin installation changes the server and requires administrator
                             re-authentication.
                         </Typography>
@@ -279,12 +279,12 @@ const PluginInstallDialog = observer(({fClose}: {fClose: VoidFunction}) => {
                         {file ? (
                             <Stack spacing={0.25}>
                                 <Typography sx={{fontWeight: 700}}>{file.name}</Typography>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" color="textSecondary">
                                     {(file.size / 1024 / 1024).toFixed(1)} MiB
                                 </Typography>
                             </Stack>
                         ) : (
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="textSecondary">
                                 Select a Linux Go plugin binary ending in .so.
                             </Typography>
                         )}
@@ -373,7 +373,7 @@ const PluginRow = observer(
                     <Typography
                         className="plugin-module-path"
                         variant="caption"
-                        color="text.secondary">
+                        color="textSecondary">
                         {plugin.modulePath}
                     </Typography>
                 </Stack>

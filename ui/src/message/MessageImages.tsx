@@ -103,7 +103,7 @@ const MessageImage = ({attachment}: {attachment: IMessageAttachment}) => {
                 <Typography variant="body2" sx={{fontWeight: 700, wordBreak: 'break-word'}}>
                     {attachment.filename} could not be shown
                 </Typography>
-                <Typography variant="caption" component="div" color="text.secondary">
+                <Typography variant="caption" component="div" color="textSecondary">
                     {state.reason}
                 </Typography>
                 <Button size="small" onClick={retry}>
@@ -116,7 +116,7 @@ const MessageImage = ({attachment}: {attachment: IMessageAttachment}) => {
     if (state.step === 'fetching') {
         return (
             <Box sx={{...frame, p: 1.5}}>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                     Loading image…
                 </Typography>
             </Box>

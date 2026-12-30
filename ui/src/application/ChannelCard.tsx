@@ -171,7 +171,7 @@ const ChannelCard = ({
                     <Typography
                         className="channel-description"
                         variant="body2"
-                        color="text.secondary"
+                        color="textSecondary"
                         noWrap
                         sx={{mt: 0.15}}>
                         {app.description || 'No description'}

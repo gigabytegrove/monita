@@ -30,7 +30,7 @@ const loginWithOIDC = async (page: Page, user: DexUser): Promise<void> => {
 };
 
 const expectLoggedIn = async (page: Page): Promise<void> => {
-    await waitForExists(page, selector.heading(), 'Dashboard');
+    await page.waitForSelector('#navigate-manage');
 };
 
 const oidcError = async (page: Page): Promise<string> => {

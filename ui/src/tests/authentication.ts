@@ -20,7 +20,7 @@ export const login = async (page: Page, user = 'admin', pass = 'admin'): Promise
         loginButton
     );
     await page.click(loginButton);
-    await waitForExists(page, selector.heading(), 'Dashboard');
+    await page.waitForSelector('#navigate-manage');
 };
 
 export const logout = async (page: Page): Promise<void> => {

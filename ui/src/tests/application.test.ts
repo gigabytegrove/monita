@@ -1,6 +1,6 @@
 import {Page} from 'puppeteer';
 import {newTest, MonitaTest} from './setup';
-import {clearField, count, innerText, waitForExists, waitToDisappear} from './utils';
+import {clearField, count, innerText, waitForExists, waitToDisappear, openManaged} from './utils';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import * as auth from './authentication';
 import * as selector from './selector';
@@ -72,7 +72,7 @@ describe('Channels', () => {
     it('does login', async () => await auth.login(page));
 
     it('navigates to Channels', async () => {
-        await page.click('#navigate-apps');
+        await openManaged(page, '#navigate-apps');
         await waitForExists(page, selector.heading(), 'Channels');
     });
 

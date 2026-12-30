@@ -34,7 +34,7 @@ const DefaultPage: FC<React.PropsWithChildren<IProps>> = ({
                         {title}
                     </Typography>
                     {description && (
-                        <Typography color="text.secondary" sx={{mt: 0.5}}>
+                        <Typography color="textSecondary" sx={{mt: 0.5}}>
                             {description}
                         </Typography>
                     )}

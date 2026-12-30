@@ -1,7 +1,6 @@
 import React from 'react';
 import axios from 'axios';
 import {
-    Avatar,
     Box,
     Button,
     Chip,
@@ -19,11 +18,13 @@ import Delete from '@mui/icons-material/Delete';
 import Archive from '@mui/icons-material/Archive';
 import Unarchive from '@mui/icons-material/Unarchive';
 import TaskAlt from '@mui/icons-material/TaskAlt';
-import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
 import TimeAgo from 'react-timeago';
 import {Markdown} from '../common/Markdown';
 import * as config from '../config';
 import {IMessage, IMessageAcknowledgement, IMessageExtras} from '../types';
+import {ChannelIcon} from '../layout/Navigation';
+import {useStores} from '../stores';
+import AcknowledgeActions from './AcknowledgeActions';
 import MessageCollaboration from './MessageCollaboration';
 import {contentType, notificationActions, notificationFields, RenderMode} from './extras';
 import {TimeAgoFormatter} from '../common/TimeAgoFormatter';
@@ -32,7 +33,6 @@ const PREVIEW_HEIGHT = 360;
 
 interface IProps {
     title: string;
-    image?: string;
     date: string;
     content: string;
     priority: number;
@@ -71,7 +71,6 @@ const Message = ({
     senderName,
     title,
     date,
-    image,
     priority,
     content,
     extras,
@@ -79,6 +78,8 @@ const Message = ({
     onExpand,
     expanded: initialExpanded,
 }: IProps) => {
+    const {appStore} = useStores();
+    const app = appStore.getByIDOrUndefined(message.appid);
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const [expanded, setExpanded] = React.useState(initialExpanded);
     const [isOverflowing, setOverflowing] = React.useState(false);
@@ -145,28 +146,16 @@ const Message = ({
             className="message"
             variant="outlined"
             sx={{
-                p: {xs: 1.25, sm: 1.5},
-                mb: 1,
-                borderRadius: 2.25,
-                transition: 'box-shadow 140ms ease, border-color 140ms ease',
-                '&:hover': {
-                    boxShadow: 1,
-                    borderColor: 'action.selected',
-                },
-                borderLeftWidth: 4,
-                borderLeftColor:
-                    priority >= 8 ? 'error.main' : priority >= 4 ? 'warning.main' : 'divider',
+                p: {xs: 1.75, sm: 2.25},
+                mb: 1.5,
+                border: 0,
+                borderRadius: '22px 22px 22px 6px',
+                bgcolor: (theme) =>
+                    priority >= 8 && !acknowledged ? theme.monita.attention : theme.monita.plain,
             }}>
             <Stack spacing={1.15}>
                 <Stack direction="row" spacing={1.25} sx={{alignItems: 'flex-start'}}>
-                    {image && (
-                        <Avatar
-                            src={config.get('url') + image}
-                            alt={`${appName} logo`}
-                            variant="rounded"
-                            sx={{width: 38, height: 38}}
-                        />
-                    )}
+                    {app && <ChannelIcon app={app} size={30} />}
 
                     <Box sx={{flex: 1, minWidth: 0}}>
                         <Stack
@@ -180,13 +169,15 @@ const Message = ({
                                 sx={{fontSize: '0.98rem', lineHeight: 1.25}}>
                                 {title}
                             </Typography>
-                            {priority >= 8 && <Chip size="small" color="error" label="Critical" />}
+                            {priority >= 8 && (
+                                <Chip size="small" color="error" label="High priority" />
+                            )}
                             {priority >= 4 && priority < 8 && (
                                 <Chip
                                     size="small"
                                     color="warning"
                                     variant="outlined"
-                                    label="High"
+                                    label="Elevated"
                                 />
                             )}
                             {acknowledgedByAnyone && (
@@ -223,7 +214,7 @@ const Message = ({
                                 />
                             )}
                         </Stack>
-                        <Typography variant="caption" color="text.secondary" title={date}>
+                        <Typography variant="caption" color="textSecondary" title={date}>
                             {senderName ? `${senderName} · ${appName}` : appName}
                             {' · '}
                             <TimeAgo date={date} formatter={TimeAgoFormatter.long} />
@@ -231,16 +222,6 @@ const Message = ({
                     </Box>
 
                     <Stack direction="row" spacing={0.1}>
-                        {fAcknowledge && (
-                            <Tooltip title={acknowledged ? 'Undo acknowledgement' : 'Acknowledge'}>
-                                <IconButton
-                                    onClick={fAcknowledge}
-                                    size="small"
-                                    color={acknowledged ? 'success' : 'default'}>
-                                    {acknowledged ? <TaskAlt /> : <RadioButtonUnchecked />}
-                                </IconButton>
-                            </Tooltip>
-                        )}
                         {fRestore && (
                             <Tooltip title="Restore from Archive">
                                 <IconButton onClick={fRestore} size="small">
@@ -248,7 +229,7 @@ const Message = ({
                                 </IconButton>
                             </Tooltip>
                         )}
-                        {fArchive && (
+                        {fArchive && !acknowledged && (
                             <Tooltip title="Archive for me">
                                 <IconButton onClick={fArchive} size="small">
                                     <Archive />
@@ -305,7 +286,7 @@ const Message = ({
                                     p: 1,
                                     minWidth: 0,
                                 }}>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" color="textSecondary">
                                     {field.label}
                                 </Typography>
                                 <Typography variant="body2" sx={{wordBreak: 'break-word'}}>
@@ -333,6 +314,15 @@ const Message = ({
                     </Stack>
                 )}
 
+                {fAcknowledge && !fRestore && (
+                    <AcknowledgeActions
+                        acknowledged={Boolean(acknowledged)}
+                        quiet={priority < 8}
+                        onAcknowledge={fAcknowledge}
+                        onArchive={fArchive}
+                    />
+                )}
+
                 <MessageCollaboration message={message} onChanged={fRefresh} />
 
                 {isOverflowing && (
@@ -356,14 +346,14 @@ const Message = ({
                                     <Typography sx={{fontWeight: 600}}>
                                         {item.displayName || item.username}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" color="textSecondary">
                                         {new Date(item.acknowledgedAt).toLocaleString()}
                                     </Typography>
                                 </Box>
                             ))}
                         </Stack>
                     ) : (
-                        <Typography color="text.secondary">No acknowledgements.</Typography>
+                        <Typography color="textSecondary">No acknowledgements.</Typography>
                     )}
                 </DialogContent>
             </Dialog>

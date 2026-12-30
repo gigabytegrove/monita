@@ -169,7 +169,7 @@ const ChannelMembersDialog = observer(({app, fClose}: IProps) => {
             <DialogContent>
                 {!elevateStore.elevated ? (
                     <Stack spacing={2} sx={{pt: 1}}>
-                        <Typography color="text.secondary">
+                        <Typography color="textSecondary">
                             Confirm your identity to manage Channel membership and ownership.
                         </Typography>
                         <ElevationForm />
@@ -242,7 +242,7 @@ const ChannelMembersDialog = observer(({app, fClose}: IProps) => {
                                             }
                                             label="Allow assigned members to post"
                                         />
-                                        <Typography variant="body2" color="text.secondary">
+                                        <Typography variant="body2" color="textSecondary">
                                             Experimental. Legacy notification clients receive these
                                             messages but do not provide a compose interface.
                                         </Typography>
@@ -253,7 +253,7 @@ const ChannelMembersDialog = observer(({app, fClose}: IProps) => {
 
                         <Stack spacing={0.25}>
                             <Typography variant="h6">Membership</Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="textSecondary">
                                 Assignment controls access to this Channel. Notification mute is a
                                 separate per-user preference.
                             </Typography>
@@ -261,12 +261,12 @@ const ChannelMembersDialog = observer(({app, fClose}: IProps) => {
 
                         <Stack spacing={1}>
                             <Typography variant="h6">Group Access</Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="textSecondary">
                                 Assign a Group once and its members inherit the selected Channel
                                 role. Direct user roles can still grant additional access.
                             </Typography>
                             {groups.length === 0 ? (
-                                <Typography color="text.secondary">
+                                <Typography color="textSecondary">
                                     No Groups are available.
                                 </Typography>
                             ) : (
@@ -337,7 +337,7 @@ const ChannelMembersDialog = observer(({app, fClose}: IProps) => {
 
                         <Stack spacing={0.25}>
                             <Typography variant="h6">Individual Access</Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="textSecondary">
                                 Set direct access and role overrides for individual users.
                             </Typography>
                         </Stack>

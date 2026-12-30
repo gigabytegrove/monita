@@ -3,304 +3,267 @@ import {
     Avatar,
     Box,
     Button,
-    Chip,
-    Divider,
+    Collapse,
     Drawer,
     IconButton,
     List,
-    ListItemAvatar,
     ListItemButton,
-    ListItemIcon,
     ListItemText,
     Stack,
+    Tooltip,
     Typography,
 } from '@mui/material';
-import Close from '@mui/icons-material/Close';
-import Dashboard from '@mui/icons-material/Dashboard';
-import Inbox from '@mui/icons-material/Inbox';
-import Forum from '@mui/icons-material/Forum';
-import People from '@mui/icons-material/People';
-import GroupWork from '@mui/icons-material/GroupWork';
-import FactCheck from '@mui/icons-material/FactCheck';
-import DevicesOther from '@mui/icons-material/DevicesOther';
-import Extension from '@mui/icons-material/Extension';
-import Settings from '@mui/icons-material/Settings';
-import Hub from '@mui/icons-material/Hub';
-import AutoMode from '@mui/icons-material/AutoMode';
-import AdminPanelSettings from '@mui/icons-material/AdminPanelSettings';
-import Public from '@mui/icons-material/Public';
+import Add from '@mui/icons-material/Add';
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined';
+import ChatBubbleOutline from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import NotificationsNone from '@mui/icons-material/NotificationsNone';
 import NotificationsOff from '@mui/icons-material/NotificationsOff';
-import NotificationsActive from '@mui/icons-material/NotificationsActive';
 import {Link, useLocation} from 'react-router';
 import {observer} from 'mobx-react-lite';
+import Logo from '../common/Logo';
+import {isChatChannel} from '../application/channelType';
 import {mayAllowPermission, requestPermission} from '../snack/browserNotification';
 import {useStores} from '../stores';
 import * as config from '../config';
+import {IApplication} from '../types';
+import AccountMenu, {AccountMenuProps} from './AccountMenu';
 
-export const navigationWidth = 276;
-
-interface IProps {
-    loggedIn: boolean;
-    navOpen: boolean;
-    setNavOpen: (open: boolean) => void;
-}
+export const navigationWidth = 256;
 
 interface NavItem {
+    id?: string;
     label: string;
     to: string;
-    icon: React.ReactNode;
     exact?: boolean;
     adminOnly?: boolean;
 }
 
-const Navigation = observer(({loggedIn, navOpen, setNavOpen}: IProps) => {
+const mainItems: NavItem[] = [
+    {label: 'Home', to: '/', exact: true},
+    {id: 'navigate-messages', label: 'Messages', to: '/messages'},
+    {label: 'Automation', to: '/automation', adminOnly: true},
+    {label: 'Connections', to: '/connections'},
+];
+
+const manageItems: NavItem[] = [
+    {id: 'navigate-apps', label: 'Channels', to: '/channels', exact: true},
+    {id: 'navigate-users', label: 'People', to: '/users', adminOnly: true},
+    {label: 'Groups', to: '/groups', adminOnly: true},
+    {label: 'Integrations', to: '/integrations', adminOnly: true},
+    {id: 'navigate-clients', label: 'Signed-in apps', to: '/clients'},
+    {id: 'navigate-plugins', label: 'Plugins', to: '/plugins'},
+    {label: 'Security and backups', to: '/system', adminOnly: true},
+    {label: 'Audit log', to: '/audit', adminOnly: true},
+];
+
+const usesDefaultImage = (image: string) => !image || image.endsWith('defaultapp.png');
+
+export const ChannelIcon = ({app, size = 22}: {app: IApplication; size?: number}) => {
+    if (!usesDefaultImage(app.image)) {
+        return (
+            <Avatar
+                src={config.get('url') + app.image}
+                variant="rounded"
+                alt=""
+                sx={{width: size, height: size, borderRadius: size / 24}}
+            />
+        );
+    }
+    const Icon = isChatChannel(app)
+        ? ChatBubbleOutline
+        : app.autoAssign
+          ? CampaignOutlined
+          : NotificationsNone;
+    return <Icon sx={{fontSize: size, color: 'primary.main'}} />;
+};
+
+interface IProps extends AccountMenuProps {
+    desktop: boolean;
+    navOpen: boolean;
+    setNavOpen: (open: boolean) => void;
+}
+
+const Navigation = observer(({desktop, navOpen, setNavOpen, ...account}: IProps) => {
     const location = useLocation();
-    const {appStore, currentUser} = useStores();
-    const apps = appStore.getItems();
-    const chatApps = apps.filter(
-        (app) =>
-            app.channelType === 'chat' || (app.channelType == null && Boolean(app.allowMemberPost))
-    );
-    const notificationApps = apps.filter(
-        (app) =>
-            !(
-                app.channelType === 'chat' ||
-                (app.channelType == null && Boolean(app.allowMemberPost))
-            )
-    );
-    const [showRequestNotification, setShowRequestNotification] =
-        React.useState(mayAllowPermission);
-
-    const items: NavItem[] = [
-        {label: 'Dashboard', to: '/', icon: <Dashboard />, exact: true},
-        {label: 'Messages', to: '/messages', icon: <Inbox />},
-        {label: 'Channels', to: '/channels', icon: <Forum />},
-        {label: 'Users', to: '/users', icon: <People />, adminOnly: true},
-        {label: 'Groups', to: '/groups', icon: <GroupWork />, adminOnly: true},
-        {label: 'Integrations', to: '/integrations', icon: <Hub />, adminOnly: true},
-        {label: 'Automation', to: '/automation', icon: <AutoMode />, adminOnly: true},
-        {
-            label: 'Security & Operations',
-            to: '/system',
-            icon: <AdminPanelSettings />,
-            adminOnly: true,
-        },
-        {label: 'Audit Log', to: '/audit', icon: <FactCheck />, adminOnly: true},
-        {label: 'Clients', to: '/clients', icon: <DevicesOther />},
-        {label: 'Plugins', to: '/plugins', icon: <Extension />},
-        {label: 'Settings', to: '/settings', icon: <Settings />},
-    ];
-
-    const selected = (item: NavItem) =>
+    const {appStore, currentUser, messagesStore} = useStores();
+    const [askNotifications, setAskNotifications] = React.useState(mayAllowPermission);
+    const active = (item: NavItem) =>
         item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to);
+    const allowed = (item: NavItem) => !item.adminOnly || currentUser.user.admin;
+    const managing = manageItems.some(active);
+    const [manageOpen, setManageOpen] = React.useState(managing);
+    React.useEffect(() => {
+        if (managing) setManageOpen(true);
+    }, [managing]);
+    const unread = new Map<number, number>();
+    messagesStore.get(-1).forEach((message) => {
+        if (!message.collaboration?.read && message.senderUserId !== currentUser.user.id) {
+            unread.set(message.appid, (unread.get(message.appid) || 0) + 1);
+        }
+    });
 
-    const renderChannelSection = (
-        label: string,
-        sectionApps: typeof apps,
-        icon: React.ReactNode
-    ) => (
-        <Box sx={{mb: 1.5}}>
-            <Stack
-                direction="row"
-                sx={{px: 1.25, mb: 0.5, alignItems: 'center', justifyContent: 'space-between'}}>
-                <Stack direction="row" spacing={0.75} sx={{alignItems: 'center'}}>
-                    <Box sx={{display: 'flex', color: 'text.secondary'}}>{icon}</Box>
-                    <Typography variant="overline" color="text.secondary" sx={{letterSpacing: 1}}>
-                        {label}
-                    </Typography>
-                </Stack>
-                <Chip size="small" variant="outlined" label={sectionApps.length} />
-            </Stack>
-            <List disablePadding>
-                {loggedIn && sectionApps.length === 0 && (
-                    <ListItemButton disabled sx={{borderRadius: 2}}>
-                        <ListItemText primary={`No ${label.toLowerCase()}`} />
-                    </ListItemButton>
-                )}
-                {loggedIn &&
-                    sectionApps.map((app) => {
-                        const to = `/channels/${app.id}`;
-                        return (
-                            <ListItemButton
-                                key={app.id}
-                                className="item channel-shortcut"
-                                component={Link}
-                                to={to}
-                                selected={location.pathname === to}
-                                onClick={() => setNavOpen(false)}
-                                sx={{
-                                    borderRadius: 1.75,
-                                    my: 0.15,
-                                    py: 0.55,
-                                    '&.Mui-selected': {bgcolor: 'action.selected'},
-                                }}>
-                                <ListItemAvatar sx={{minWidth: 42}}>
-                                    <Avatar
-                                        src={config.get('url') + app.image}
-                                        variant="rounded"
-                                        sx={{width: 30, height: 30}}
-                                    />
-                                </ListItemAvatar>
-                                <ListItemText
-                                    primary={<Typography noWrap>{app.name}</Typography>}
-                                    secondary={
-                                        app.receiveNotifications === false
-                                            ? 'Notifications muted'
-                                            : undefined
-                                    }
-                                    slotProps={{secondary: {noWrap: true}}}
-                                />
-                                <Stack direction="row" spacing={0.5} sx={{alignItems: 'center'}}>
-                                    {app.receiveNotifications === false && (
-                                        <NotificationsOff
-                                            sx={{fontSize: 15, color: 'text.disabled'}}
-                                        />
-                                    )}
-                                    {app.autoAssign && (
-                                        <Public sx={{fontSize: 15, color: 'text.secondary'}} />
-                                    )}
-                                </Stack>
-                            </ListItemButton>
-                        );
-                    })}
-            </List>
-        </Box>
+    const link = (item: NavItem, dense = false) => (
+        <ListItemButton
+            key={item.to}
+            id={item.id}
+            className={item.to === '/messages' ? 'all' : undefined}
+            component={Link}
+            to={item.to}
+            selected={active(item)}
+            aria-current={active(item) ? 'page' : undefined}
+            onClick={() => setNavOpen(false)}
+            sx={{minHeight: dense ? 40 : 44, py: 0}}>
+            <ListItemText
+                primary={item.label}
+                slotProps={{primary: {sx: {fontWeight: active(item) ? 700 : dense ? 500 : 600}}}}
+            />
+        </ListItemButton>
     );
 
-    const drawerContent = (
+    const content = (
         <Box
+            component="nav"
+            aria-label="Main"
             sx={{
-                height: '100%',
+                minHeight: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                bgcolor: 'background.paper',
+                px: 1.25,
+                py: 2.5,
+                bgcolor: (theme) => theme.monita.nav,
             }}>
-            <Box sx={{display: {xs: 'flex', sm: 'none'}, justifyContent: 'flex-end', p: 1}}>
-                <IconButton aria-label="Close navigation" onClick={() => setNavOpen(false)}>
-                    <Close />
-                </IconButton>
+            <Box
+                component={Link}
+                to="/"
+                aria-label="Monita home"
+                onClick={() => setNavOpen(false)}
+                sx={{alignSelf: 'center', mb: 2.5}}>
+                <Logo />
             </Box>
+            <List disablePadding>{mainItems.filter(allowed).map((item) => link(item))}</List>
 
-            <Box sx={{px: 1.25, py: 2}}>
+            <Stack direction="row" sx={{alignItems: 'center', mt: 2, pl: 2}}>
                 <Typography
-                    variant="overline"
-                    color="text.secondary"
-                    sx={{px: 1.5, letterSpacing: 1}}>
-                    Workspace
+                    component="h2"
+                    color="textSecondary"
+                    sx={{flex: 1, fontSize: '0.875rem', fontWeight: 600}}>
+                    Your channels
                 </Typography>
-                <List disablePadding>
-                    {items
-                        .filter((item) => !item.adminOnly || currentUser.user.admin)
-                        .map((item) => (
-                            <ListItemButton
-                                key={item.to}
-                                id={
-                                    item.to === '/channels'
-                                        ? 'navigate-apps'
-                                        : item.to === '/users'
-                                          ? 'navigate-users'
-                                          : item.to === '/clients'
-                                            ? 'navigate-clients'
-                                            : item.to === '/plugins'
-                                              ? 'navigate-plugins'
-                                              : item.to === '/messages'
-                                                ? 'navigate-messages'
-                                                : undefined
-                                }
-                                className={item.to === '/messages' ? 'all' : undefined}
-                                component={Link}
-                                to={item.to}
-                                selected={selected(item)}
-                                disabled={!loggedIn}
-                                onClick={() => setNavOpen(false)}
-                                sx={{
-                                    borderRadius: 2.25,
-                                    my: 0.35,
-                                    py: 0.85,
-                                    '&.Mui-selected': {
-                                        bgcolor: 'action.selected',
-                                        boxShadow: 'inset 3px 0 0 currentColor',
-                                        color: 'primary.main',
-                                        '& .MuiListItemIcon-root': {color: 'primary.main'},
-                                        '& .MuiListItemText-primary': {fontWeight: 700},
-                                    },
-                                }}>
-                                <ListItemIcon sx={{minWidth: 40}}>{item.icon}</ListItemIcon>
-                                <ListItemText primary={item.label} />
-                            </ListItemButton>
-                        ))}
-                </List>
-            </Box>
-
-            <Divider />
-
-            <Box sx={{px: 1.5, py: 1.5, flex: 1, minHeight: 0, overflowY: 'auto'}}>
-                <Stack
-                    direction="row"
-                    sx={{px: 1.25, mb: 1, alignItems: 'center', justifyContent: 'space-between'}}>
-                    <Typography variant="overline" color="text.secondary" sx={{letterSpacing: 1}}>
-                        Conversations
+                <Tooltip title="Manage channels">
+                    <IconButton
+                        component={Link}
+                        to="/channels"
+                        aria-label="Manage channels"
+                        color="primary"
+                        onClick={() => setNavOpen(false)}>
+                        <Add />
+                    </IconButton>
+                </Tooltip>
+            </Stack>
+            <List disablePadding>
+                {appStore.getItems().map((app) => {
+                    const to = `/channels/${app.id}`;
+                    const count = unread.get(app.id) || 0;
+                    return (
+                        <ListItemButton
+                            key={app.id}
+                            className="item channel-shortcut"
+                            component={Link}
+                            to={to}
+                            selected={location.pathname === to}
+                            onClick={() => setNavOpen(false)}
+                            sx={{minHeight: 42, py: 0, gap: 1.25}}>
+                            <ChannelIcon app={app} />
+                            <ListItemText
+                                primary={app.name}
+                                slotProps={{
+                                    primary: {noWrap: true, sx: {fontWeight: count ? 700 : 500}},
+                                }}
+                            />
+                            {app.receiveNotifications === false && (
+                                <NotificationsOff
+                                    titleAccess="Muted"
+                                    sx={{fontSize: 17, color: 'text.secondary'}}
+                                />
+                            )}
+                            {count > 0 && (
+                                <Typography
+                                    component="span"
+                                    aria-label={`${count} unread`}
+                                    color="primary"
+                                    sx={{fontSize: '0.875rem', fontWeight: 700}}>
+                                    {count}
+                                </Typography>
+                            )}
+                        </ListItemButton>
+                    );
+                })}
+                {appStore.getItems().length === 0 && (
+                    <Typography variant="body2" color="textSecondary" sx={{px: 2, py: 1}}>
+                        No channels yet
                     </Typography>
-                    <Chip size="small" color="primary" variant="outlined" label={apps.length} />
-                </Stack>
-                {renderChannelSection('Chats', chatApps, <Forum sx={{fontSize: 16}} />)}
-                {renderChannelSection(
-                    'Notification Channels',
-                    notificationApps,
-                    <NotificationsActive sx={{fontSize: 16}} />
                 )}
-            </Box>
+            </List>
 
-            {showRequestNotification && (
-                <>
-                    <Divider />
-                    <Stack sx={{p: 1.5}}>
-                        <Button
-                            variant="outlined"
-                            onClick={() => {
-                                requestPermission();
-                                setShowRequestNotification(false);
-                            }}>
-                            Enable Browser Notifications
-                        </Button>
-                    </Stack>
-                </>
-            )}
+            <Box sx={{mt: 'auto', pt: 3}}>
+                {askNotifications && (
+                    <Button
+                        fullWidth
+                        variant="outlined"
+                        sx={{mb: 1.5}}
+                        onClick={() => {
+                            requestPermission();
+                            setAskNotifications(false);
+                        }}>
+                        Turn on notifications
+                    </Button>
+                )}
+                <ListItemButton
+                    id="navigate-manage"
+                    aria-expanded={manageOpen}
+                    onClick={() => setManageOpen((open) => !open)}
+                    sx={{minHeight: 44, py: 0}}>
+                    <ListItemText
+                        primary="People and server"
+                        slotProps={{primary: {sx: {fontWeight: managing ? 700 : 600}}}}
+                    />
+                    {manageOpen ? <ExpandLess /> : <ExpandMore />}
+                </ListItemButton>
+                <Collapse in={manageOpen}>
+                    <List disablePadding sx={{pl: 1}}>
+                        {manageItems.filter(allowed).map((item) => link(item, true))}
+                    </List>
+                </Collapse>
+                {desktop && <AccountMenu {...account} />}
+            </Box>
         </Box>
     );
 
-    return (
-        <>
+    if (!desktop) {
+        return (
             <Drawer
                 open={navOpen}
                 onClose={() => setNavOpen(false)}
-                variant="temporary"
-                sx={{
-                    display: {xs: 'block', sm: 'none'},
-                    '& .MuiDrawer-paper': {width: navigationWidth},
-                }}>
-                {drawerContent}
+                sx={{'& .MuiDrawer-paper': {width: navigationWidth + 24}}}>
+                {content}
             </Drawer>
-            <Drawer
-                id="message-navigation"
-                variant="permanent"
-                open
-                sx={{
-                    display: {xs: 'none', sm: 'block'},
-                    width: navigationWidth,
-                    flexShrink: 0,
-                    '& .MuiDrawer-paper': {
-                        width: navigationWidth,
-                        boxSizing: 'border-box',
-                        position: 'relative',
-                        height: '100%',
-                        borderRightStyle: 'solid',
-                        borderRightColor: 'divider',
-                    },
-                }}>
-                {drawerContent}
-            </Drawer>
-        </>
+        );
+    }
+    return (
+        <Box
+            id="message-navigation"
+            sx={{
+                width: navigationWidth,
+                flexShrink: 0,
+                position: 'sticky',
+                top: 0,
+                height: '100vh',
+                overflowY: 'auto',
+            }}>
+            {content}
+        </Box>
     );
 });
 

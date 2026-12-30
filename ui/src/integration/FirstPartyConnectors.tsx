@@ -349,7 +349,7 @@ interface Row {
     actions: React.ReactNode;
 }
 const ConnectorRows = ({items, empty}: {items: Row[]; empty: string}) => {
-    if (!items.length) return <Typography color="text.secondary">{empty}</Typography>;
+    if (!items.length) return <Typography color="textSecondary">{empty}</Typography>;
     return (
         <Stack spacing={1}>
             {items.map((item) => (
@@ -378,7 +378,7 @@ const ConnectorRows = ({items, empty}: {items: Row[]; empty: string}) => {
                                 </Stack>
                                 <Typography
                                     variant="body2"
-                                    color="text.secondary"
+                                    color="textSecondary"
                                     sx={{wordBreak: 'break-word'}}>
                                     {item.subtitle}
                                 </Typography>

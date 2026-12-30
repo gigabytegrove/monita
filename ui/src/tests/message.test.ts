@@ -40,7 +40,12 @@ interface Msg {
 
 const navigate = async (appName: string) => {
     const label = appName === 'All Messages' ? 'Messages' : appName;
-    await clickByText(page, 'a', label);
+    // Channel links also show an unread count, so they are matched by name only.
+    if (appName === 'All Messages') {
+        await page.click(`${naviId} .all`);
+    } else {
+        await clickByText(page, `${naviId} .item .MuiListItemText-primary`, label);
+    }
     await waitForExists(page, selector.heading(), label);
 };
 
@@ -70,17 +75,17 @@ describe('Messages', () => {
         it('Windows', async () => {
             windowsServerToken = await createApp('Windows');
             await page.reload();
-            await waitForExists(page, 'a', 'Windows');
+            await waitForExists(page, `${naviId} .item .MuiListItemText-primary`, 'Windows');
         });
         it('Backup', async () => {
             backupServerToken = await createApp('Backup');
             await page.reload();
-            await waitForExists(page, 'a', 'Backup');
+            await waitForExists(page, `${naviId} .item .MuiListItemText-primary`, 'Backup');
         });
         it('Linux', async () => {
             linuxServerToken = await createApp('Linux');
             await page.reload();
-            await waitForExists(page, 'a', 'Linux');
+            await waitForExists(page, `${naviId} .item .MuiListItemText-primary`, 'Linux');
         });
     });
     it('has three applications', async () => {
@@ -259,6 +264,7 @@ describe('Messages', () => {
     });
     it('deletes all linux messages', async () => {
         await navigate('Linux');
+        await page.waitForSelector('#delete-all:not(:disabled)');
         await page.click('#delete-all');
         await page.waitForSelector(selector.$confirmDialog.selector());
         await page.click(selector.$confirmDialog.button('.confirm'));
@@ -292,6 +298,7 @@ describe('Messages', () => {
     });
     it('deletes all messages', async () => {
         await navigate('All Messages');
+        await page.waitForSelector('#delete-all:not(:disabled)');
         await page.click('#delete-all');
         await page.waitForSelector(selector.$confirmDialog.selector());
         await page.click(selector.$confirmDialog.button('.confirm'));
@@ -314,6 +321,7 @@ describe('Messages', () => {
     });
     it('deletes all backup messages and navigates to all messages', async () => {
         await navigate('Backup');
+        await page.waitForSelector('#delete-all:not(:disabled)');
         await page.click('#delete-all');
         await page.waitForSelector(selector.$confirmDialog.selector());
         await page.click(selector.$confirmDialog.button('.confirm'));
@@ -325,6 +333,13 @@ describe('Messages', () => {
         await waitForExists(page, '.message-count', '1 loaded');
         await waitForExists(page, '.message .title', backup3.title);
         expect(await extractMessages(1)).toEqual([backup3]);
+    });
+    it('can archive a message after acknowledging it', async () => {
+        await page.click('#messages .message .acknowledge');
+        await page.waitForSelector('#messages .message button.archive');
+        expect(await innerText(page, '#messages .message button.archive')).toBe('Archive');
+        await page.click('#messages .message button.archive');
+        await waitForCount(page, '#messages .message', 0);
     });
     it('does logout', async () => await auth.logout(page));
 });

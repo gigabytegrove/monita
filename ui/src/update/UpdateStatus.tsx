@@ -285,7 +285,7 @@ export const UpdateStatusCard = () => {
                 </Stack>
             }>
             <Stack spacing={1}>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                     Update channel
                 </Typography>
                 <TextField
@@ -308,7 +308,7 @@ export const UpdateStatusCard = () => {
             {state.status === 'loading' && (
                 <Stack direction="row" spacing={1.25} sx={{alignItems: 'center'}}>
                     <CircularProgress size={20} />
-                    <Typography color="text.secondary">Checking for updates…</Typography>
+                    <Typography color="textSecondary">Checking for updates…</Typography>
                 </Stack>
             )}
 
@@ -364,18 +364,18 @@ const ReleaseUpdateDetails = ({
                 spacing={1}
                 sx={{alignItems: {sm: 'center'}, justifyContent: 'space-between'}}>
                 <Stack spacing={0.35}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                         Installed
                     </Typography>
                     <Typography sx={{fontWeight: 700}}>{currentVersion}</Typography>
                 </Stack>
                 <Stack spacing={0.35} sx={{alignItems: {sm: 'flex-end'}}}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                         Latest published release
                     </Typography>
                     <Typography sx={{fontWeight: 700}}>{publishedVersion}</Typography>
                     <Stack direction="row" spacing={0.75} sx={{alignItems: 'center'}}>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                             Release channel
                         </Typography>
                         <Chip
@@ -416,7 +416,7 @@ const ReleaseUpdateDetails = ({
                 spacing={1}
                 sx={{alignItems: {sm: 'center'}, justifyContent: 'space-between'}}>
                 <Stack direction="row" spacing={0.75} sx={{alignItems: 'center'}}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                         Automatic updates
                     </Typography>
                     <Chip
@@ -455,7 +455,7 @@ const ReleaseUpdateDetails = ({
                         <Typography sx={{fontWeight: 700}}>
                             {updater.step || 'Preparing update'}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                             {Math.max(0, Math.min(100, updater.progress ?? 0))}%
                         </Typography>
                     </Stack>
@@ -464,7 +464,7 @@ const ReleaseUpdateDetails = ({
                         value={Math.max(0, Math.min(100, updater.progress ?? 0))}
                     />
                     {updater.message && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                             {updater.message}
                         </Typography>
                     )}
@@ -489,7 +489,7 @@ const ReleaseUpdateDetails = ({
                                         sx={{alignItems: 'baseline'}}>
                                         <Typography
                                             variant="caption"
-                                            color="text.secondary"
+                                            color="textSecondary"
                                             sx={{minWidth: 74}}>
                                             {new Date(entry.timestamp).toLocaleTimeString([], {
                                                 hour: 'numeric',

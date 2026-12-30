@@ -382,7 +382,7 @@ const Integrations = () => {
                     <DialogContent>
                         <Stack spacing={1} sx={{pt: 1}}>
                             {webhookHistory.items.length === 0 ? (
-                                <Typography color="text.secondary">
+                                <Typography color="textSecondary">
                                     No webhook requests have been recorded.
                                 </Typography>
                             ) : (
@@ -421,7 +421,7 @@ const Integrations = () => {
                                                 {entry.ipAddress && (
                                                     <Typography
                                                         variant="caption"
-                                                        color="text.secondary">
+                                                        color="textSecondary">
                                                         {entry.ipAddress}
                                                     </Typography>
                                                 )}
@@ -433,7 +433,7 @@ const Integrations = () => {
                                             ) : null}
                                         </Stack>
                                         {entry.detail && (
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography variant="caption" color="textSecondary">
                                                 {entry.detail}
                                             </Typography>
                                         )}
@@ -537,17 +537,17 @@ const IntegrationHealth = ({
                 label={status || 'Waiting'}
             />
             {lastConnectedAt && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" color="textSecondary">
                     Connected {new Date(lastConnectedAt).toLocaleString()}
                 </Typography>
             )}
             {lastActivityAt && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" color="textSecondary">
                     {lastActivityLabel} {new Date(lastActivityAt).toLocaleString()}
                 </Typography>
             )}
             {reconnectCount > 0 && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" color="textSecondary">
                     Reconnects {reconnectCount}
                 </Typography>
             )}
@@ -578,7 +578,7 @@ interface ListItem {
 
 const IntegrationList = ({items, empty}: {items: ListItem[]; empty: string}) => {
     if (items.length === 0) {
-        return <Typography color="text.secondary">{empty}</Typography>;
+        return <Typography color="textSecondary">{empty}</Typography>;
     }
 
     return (
@@ -611,7 +611,7 @@ const IntegrationList = ({items, empty}: {items: ListItem[]; empty: string}) => 
                                         label={item.enabled ? 'Enabled' : 'Disabled'}
                                     />
                                 </Stack>
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography variant="body2" color="textSecondary">
                                     {item.subtitle}
                                 </Typography>
                                 {item.details && <Box sx={{mt: 1}}>{item.details}</Box>}

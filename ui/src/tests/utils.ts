@@ -111,3 +111,14 @@ export enum ClientCol {
     Created = 6,
     Actions = 7,
 }
+
+/** Opens a page listed under "People and server". */
+export const openManaged = async (page: Page, selector: string): Promise<void> => {
+    await page.waitForSelector('#navigate-manage');
+    if (!(await page.$('#navigate-manage[aria-expanded="true"]'))) {
+        await page.click('#navigate-manage');
+    }
+    await page.waitForSelector(selector, {visible: true});
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await page.click(selector);
+};

@@ -157,14 +157,14 @@ const Applications = observer(() => {
                                 variant="outlined"
                                 label={`${filteredApps.length} shown`}
                             />
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" color="textSecondary">
                                 Drag Channels to reorder them. Use the action menu for advanced
                                 management.
                             </Typography>
                         </Stack>
 
                         {filteredApps.length === 0 ? (
-                            <Typography color="text.secondary" sx={{py: 3, textAlign: 'center'}}>
+                            <Typography color="textSecondary" sx={{py: 3, textAlign: 'center'}}>
                                 No Channels match this search or filter.
                             </Typography>
                         ) : (

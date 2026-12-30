@@ -160,7 +160,7 @@ const ChatConversation = ({
                                 <Chip size="small" variant="outlined" label="Muted" />
                             )}
                         </Stack>
-                        <Typography variant="caption" color="text.secondary" noWrap>
+                        <Typography variant="caption" color="textSecondary" noWrap>
                             {app.description || 'Conversation'}
                         </Typography>
                     </Box>
@@ -243,11 +243,11 @@ const ChatConversation = ({
                     )}
 
                     {!loaded ? (
-                        <Typography color="text.secondary" align="center" sx={{py: 5}}>
+                        <Typography color="textSecondary" align="center" sx={{py: 5}}>
                             Loading conversation…
                         </Typography>
                     ) : chronological.length === 0 ? (
-                        <Typography color="text.secondary" align="center" sx={{py: 8}}>
+                        <Typography color="textSecondary" align="center" sx={{py: 8}}>
                             {normalized
                                 ? 'No messages match your search.'
                                 : archivedView
@@ -309,7 +309,7 @@ const ChatConversation = ({
                         }}>
                         <Typography
                             variant="caption"
-                            color="text.secondary"
+                            color="textSecondary"
                             sx={{
                                 display: 'block',
                                 minHeight: 20,

@@ -1,3 +1,28 @@
+## Unreleased (One Monita)
+
+### New design, shared by every Monita app
+
+- Home shows what needs you, what is coming up and what is connected.
+- Once a message is acknowledged, Archive becomes its main button. Undo stays next to it.
+- Connections lists every source and app tied to this server, with anything that needs a look first.
+- New dark mode with its own header, navigation and approved light-lettered logo. The logo is centered in the sidebar.
+- Pop-ups no longer cover page buttons.
+
+### Setup
+
+- New installs open a setup wizard. It needs the one-time code printed in the server log.
+- New installs no longer start with admin/admin. To create the first account without the wizard, set `MONITA_DEFAULTUSER_PASS`. Existing accounts are not affected.
+- Connect Android, Chrome and Home Assistant with a one-time code or QR code instead of a password or token. Codes work once and expire after 10 minutes.
+
+### API
+
+- `POST /pairing`, `GET` and `DELETE /pairing/:id`, `POST /pairing/redeem`, `PUT /current/client`, `GET /automation/upcoming`, `GET` and `POST /setup`, `GET` and `PUT /admin/public-url`.
+- Capabilities report `pairing` and `upcoming`.
+
+### Fixed
+
+- "Cancel elevation" ended nothing and extended administrator access to the policy maximum. It now ends the access at once.
+
 ## 2.0.8 — 2026-12-24
 
 ### Reliable message images

@@ -32,8 +32,9 @@ nano .env
 Set at least:
 
 ```env
-MONITA_DEFAULTUSER_NAME=admin
-MONITA_DEFAULTUSER_PASS=CHANGE-THIS-PASSWORD
+# Optional. Leave these out to create the first account in the setup wizard.
+# MONITA_DEFAULTUSER_NAME=admin
+# MONITA_DEFAULTUSER_PASS=
 ```
 
 Then start Monita:

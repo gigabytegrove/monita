@@ -190,7 +190,6 @@ const Messages = observer(() => {
             appName={appStore.getName(message.appid)}
             expanded={expandedState.current[message.id] ?? false}
             content={message.message}
-            image={message.image}
             extras={message.extras}
             priority={message.priority}
         />
@@ -398,13 +397,13 @@ const Messages = observer(() => {
                                             component="div"
                                             sx={{py: 1}}
                                             align="center"
-                                            color="text.secondary">
+                                            color="textSecondary">
                                             You've reached the end
                                         </Typography>
                                     </Grid>
                                 ) : null,
                             EmptyPlaceholder: () => (
-                                <Typography color="text.secondary" align="center" sx={{py: 5}}>
+                                <Typography color="textSecondary" align="center" sx={{py: 5}}>
                                     {normalizedQuery
                                         ? 'No messages match your search.'
                                         : emptyLabel}

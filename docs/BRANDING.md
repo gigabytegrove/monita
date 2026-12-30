@@ -15,6 +15,10 @@ These supplied Monita-specific masters define the current product identity; they
 
 No alternate palette, reconstructed mark, traced copy, flattened substitute, or regenerated logo is authoritative. Do not change proportions, colors, typography, spacing, gradients, clipping, or any other visual detail in the supplied files.
 
+## Dark backgrounds
+
+`assets/monita-logo-dark.svg` is the approved version of the full logo for dark backgrounds (approved 2026-12-29). Only the lettering is lighter: `#111B30` becomes `#F2F6FC`, and the tagline `#66738D` becomes `#A9B7C7`. The M keeps its original gradient. Use the original logo on light backgrounds.
+
 ## Naming
 
 Use **Monita** for current product-facing text.

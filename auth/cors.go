@@ -80,7 +80,7 @@ func nativeExtensionRequest(req *http.Request) bool {
 	if !isExtensionOrigin(req.Header.Get("Origin")) || len(req.Header.Values("Cookie")) != 0 {
 		return false
 	}
-	login := req.URL.Path == "/auth/local/client"
+	login := req.URL.Path == "/auth/local/client" || req.URL.Path == "/pairing/redeem"
 	if req.Method == http.MethodOptions {
 		if login && strings.EqualFold(req.Header.Get("Access-Control-Request-Method"), http.MethodPost) {
 			return true

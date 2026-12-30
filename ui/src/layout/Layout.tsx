@@ -19,7 +19,9 @@ import Navigation from './Navigation';
 import ScrollUpButton from '../common/ScrollUpButton';
 import ElevationForm from '../common/ElevationForm';
 import * as config from '../config';
-import Dashboard from '../dashboard/Dashboard';
+import Home from '../home/Home';
+import Connections from '../connections/Connections';
+import SetupWizard, {useFirstRunSetup} from '../setup/SetupWizard';
 import Applications from '../application/Applications';
 import Clients from '../client/Clients';
 import Plugins from '../plugin/Plugins';
@@ -48,7 +50,7 @@ const Layout = observer(() => {
         currentUser: {
             loggedIn,
             authenticating,
-            user: {name, displayName, admin},
+            user: {name, displayName},
             logout,
             tryReconnect,
             connectionErrorMessage,
@@ -73,6 +75,15 @@ const Layout = observer(() => {
     const theme = React.useMemo(() => createMonitaTheme(paletteMode), [paletteMode]);
     const {version} = config.get('version');
     const [navOpen, setNavOpen] = React.useState(false);
+    const desktop = useMediaQuery('(min-width: 900px)');
+    const setup = useFirstRunSetup(authenticating, loggedIn);
+    const account = {
+        name: displayName || name,
+        version,
+        logout,
+        currentTheme,
+        setCurrentTheme,
+    };
 
     React.useEffect(() => {
         document.documentElement.dataset.theme = paletteMode;
@@ -101,87 +112,117 @@ const Layout = observer(() => {
                             />
                         )}
 
-                        <Header
-                            admin={admin}
-                            name={displayName || name}
-                            style={{top: 0}}
-                            version={version}
-                            loggedIn={loggedIn}
-                            logout={logout}
-                            setNavOpen={setNavOpen}
-                            currentTheme={currentTheme}
-                            setCurrentTheme={setCurrentTheme}
-                        />
+                        {setup.active ? (
+                            <SetupWizard onFinish={setup.finish} />
+                        ) : (
+                            <>
+                                {loggedIn && !desktop && (
+                                    <Header {...account} setNavOpen={setNavOpen} />
+                                )}
 
-                        <Box sx={{display: 'flex', minHeight: 'calc(100vh - 64px)'}}>
-                            {loggedIn && (
-                                <Navigation
-                                    loggedIn={loggedIn}
-                                    navOpen={navOpen}
-                                    setNavOpen={setNavOpen}
-                                />
-                            )}
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        minHeight: desktop ? '100vh' : 'calc(100vh - 60px)',
+                                    }}>
+                                    {loggedIn && (
+                                        <Navigation
+                                            {...account}
+                                            desktop={desktop}
+                                            navOpen={navOpen}
+                                            setNavOpen={setNavOpen}
+                                        />
+                                    )}
 
-                            <Box
-                                component="main"
-                                sx={{
-                                    flex: 1,
-                                    minWidth: 0,
-                                    px: {xs: 1.5, sm: 2.5, lg: 3.5, xl: 4.5},
-                                    py: {xs: 2, sm: 3, lg: 3.5},
-                                    backgroundColor: 'background.default',
-                                    overflowX: 'hidden',
-                                }}>
-                                <Routes>
-                                    <Route path="/login" element={<Login />} />
-                                    <Route path="/" element={authed(<Dashboard />)} />
-                                    <Route path="/messages" element={authed(<Messages />)} />
-                                    <Route path="/channels" element={authed(<Applications />)} />
-                                    <Route path="/channels/:id" element={authed(<Messages />)} />
-                                    <Route path="/messages/:id" element={authed(<Messages />)} />
-                                    <Route
-                                        path="/applications"
-                                        element={<Navigate replace to="/channels" />}
-                                    />
-                                    <Route path="/clients" element={authed(<Clients />)} />
-                                    <Route path="/users" element={authed(elevated(<Users />))} />
-                                    <Route path="/groups" element={authed(elevated(<Groups />))} />
-                                    <Route path="/audit" element={authed(elevated(<Audit />))} />
-                                    <Route
-                                        path="/integrations"
-                                        element={authed(elevated(<Integrations />))}
-                                    />
-                                    <Route
-                                        path="/automation"
-                                        element={authed(elevated(<Automation />))}
-                                    />
-                                    <Route
-                                        path="/system"
-                                        element={authed(elevated(<SystemAdministration />))}
-                                    />
-                                    <Route path="/settings" element={authed(<Settings />)} />
-                                    <Route path="/plugins" element={authed(<Plugins />)} />
-                                    <Route
-                                        path="/plugins/:id"
-                                        element={authed(
-                                            <Lazy
-                                                component={() =>
-                                                    import('../plugin/PluginDetailView')
-                                                }
+                                    <Box
+                                        sx={{
+                                            flex: 1,
+                                            minWidth: 0,
+                                            px: {xs: 2, sm: 3, lg: 4.5},
+                                            py: {xs: 2, sm: 3},
+                                            backgroundColor: 'background.default',
+                                            overflowX: 'hidden',
+                                        }}>
+                                        <Routes>
+                                            <Route path="/login" element={<Login />} />
+                                            <Route path="/" element={authed(<Home />)} />
+                                            <Route
+                                                path="/messages"
+                                                element={authed(<Messages />)}
                                             />
-                                        )}
-                                    />
-                                </Routes>
-                            </Box>
-                        </Box>
+                                            <Route
+                                                path="/channels"
+                                                element={authed(<Applications />)}
+                                            />
+                                            <Route
+                                                path="/channels/:id"
+                                                element={authed(<Messages />)}
+                                            />
+                                            <Route
+                                                path="/messages/:id"
+                                                element={authed(<Messages />)}
+                                            />
+                                            <Route
+                                                path="/applications"
+                                                element={<Navigate replace to="/channels" />}
+                                            />
+                                            <Route
+                                                path="/connections"
+                                                element={authed(<Connections />)}
+                                            />
+                                            <Route path="/clients" element={authed(<Clients />)} />
+                                            <Route
+                                                path="/users"
+                                                element={authed(elevated(<Users />))}
+                                            />
+                                            <Route
+                                                path="/groups"
+                                                element={authed(elevated(<Groups />))}
+                                            />
+                                            <Route
+                                                path="/audit"
+                                                element={authed(elevated(<Audit />))}
+                                            />
+                                            <Route
+                                                path="/integrations"
+                                                element={authed(elevated(<Integrations />))}
+                                            />
+                                            <Route
+                                                path="/automation"
+                                                element={authed(elevated(<Automation />))}
+                                            />
+                                            <Route
+                                                path="/system"
+                                                element={authed(elevated(<SystemAdministration />))}
+                                            />
+                                            <Route
+                                                path="/settings"
+                                                element={authed(<Settings />)}
+                                            />
+                                            <Route path="/plugins" element={authed(<Plugins />)} />
+                                            <Route
+                                                path="/plugins/:id"
+                                                element={authed(
+                                                    <Lazy
+                                                        component={() =>
+                                                            import('../plugin/PluginDetailView')
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        </Routes>
+                                    </Box>
+                                </Box>
+                            </>
+                        )}
 
                         {loggedIn && <GlobalReauthenticationDialog />}
                         <ScrollUpButton />
                         <SnackbarProvider
-                            maxSnack={5}
+                            maxSnack={3}
                             dense={false}
                             preventDuplicate={false}
-                            anchorOrigin={{vertical: 'top', horizontal: 'right'}}
+                            anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
                         />
                     </div>
                 </HashRouter>
@@ -211,7 +252,7 @@ const GlobalReauthenticationDialog = observer(() => {
             className="global-reauthentication-dialog">
             <DialogTitle>Re-authentication Required</DialogTitle>
             <DialogContent>
-                <Typography color="text.secondary" sx={{mb: 2}}>
+                <Typography color="textSecondary" sx={{mb: 2}}>
                     Your elevated session expired. Confirm your identity to continue.
                 </Typography>
                 <ElevationForm />

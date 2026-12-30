@@ -107,7 +107,7 @@ const Audit = observer(() => {
                 </Table>
 
                 {filtered.length === 0 && (
-                    <Typography color="text.secondary" sx={{py: 3, textAlign: 'center'}}>
+                    <Typography color="textSecondary" sx={{py: 3, textAlign: 'center'}}>
                         No audit events match your search.
                     </Typography>
                 )}

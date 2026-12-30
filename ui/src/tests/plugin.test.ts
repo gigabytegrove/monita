@@ -5,7 +5,7 @@ import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import * as auth from './authentication';
 import * as selector from './selector';
 import {MonitaTest, newTest, newPluginDir} from './setup';
-import {innerText, waitForCount, waitForExists} from './utils';
+import {innerText, waitForCount, waitForExists, openManaged} from './utils';
 
 const pluginSupported = ['linux', 'darwin'].indexOf(os.platform()) !== -1;
 
@@ -63,7 +63,7 @@ const hasReceivedMessage = async (title: RegExp, content: RegExp) => {
     expect(await innerText(page, '.title')).toMatch(title);
     expect(await innerText(page, '.content')).toMatch(content);
 
-    await page.click('#navigate-plugins');
+    await openManaged(page, '#navigate-plugins');
     await waitForExists(page, selector.heading(), 'Plugins');
 };
 
@@ -72,7 +72,7 @@ const inDetailPage = async (id: number, callback: () => Promise<void>) => {
     await page.click($table.cell(id, Col.Details, 'a'));
     await waitForExists(page, '.plugin-info .name > span', name);
     await callback();
-    await page.click('#navigate-plugins');
+    await openManaged(page, '#navigate-plugins');
     await waitForExists(page, selector.heading(), 'Plugins');
     await page.waitForSelector($table.selector());
 };
@@ -81,7 +81,7 @@ describe('plugin', () => {
     describe('navigation', () => {
         it('does login', async () => await auth.login(page));
         it('navigates to plugins', async () => {
-            await page.click('#navigate-plugins');
+            await openManaged(page, '#navigate-plugins');
             await waitForExists(page, selector.heading(), 'Plugins');
         });
     });

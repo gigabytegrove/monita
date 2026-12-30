@@ -1,6 +1,7 @@
 import React from 'react';
 import {Box, Button, Chip, Divider, Stack, TextField, Typography} from '@mui/material';
 import DefaultPage from '../common/DefaultPage';
+import Logo from '../common/Logo';
 import SurfaceCard from '../common/SurfaceCard';
 import * as config from '../config';
 import RegistrationDialog from './Register';
@@ -62,18 +63,15 @@ const Login = observer(() => {
     };
 
     return (
-        <DefaultPage title="Sign in" description="Access your Monita workspace." maxWidth={520}>
+        <DefaultPage title="Sign in" maxWidth={520}>
             <SurfaceCard>
                 <Stack spacing={2}>
                     <Box sx={{textAlign: 'center', pt: 0.5}}>
-                        <Box
-                            component="img"
-                            src={config.get('url') + 'static/monita-logo.svg'}
-                            alt="Monita"
-                            sx={{width: 178, maxWidth: '72%', mb: 1.25}}
-                        />
+                        <Box sx={{display: 'grid', justifyItems: 'center', mb: 2.5}}>
+                            <Logo width={220} />
+                        </Box>
                         <Typography variant="h5">Welcome back</Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{mt: 0.4}}>
+                        <Typography variant="body2" color="textSecondary" sx={{mt: 0.4}}>
                             Your notifications, conversations, and automations in one place.
                         </Typography>
                     </Box>

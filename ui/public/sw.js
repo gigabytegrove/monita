@@ -1,10 +1,11 @@
-const CACHE = 'monita-shell-v6';
+const CACHE = 'monita-shell-v7';
 const SHELL = [
     './',
     './index.html',
     './manifest.json',
     './static/monita-icon.svg?v=1.3.9',
     './static/monita-logo.svg?v=1.3.9',
+    './static/monita-logo-dark.svg',
 ];
 
 const isCacheableAsset = (request) => {
