@@ -77,7 +77,7 @@ docker compose pull
 docker compose up -d
 ```
 
-At minimum, set a secure administrator password in `.env`:
+Then open Monita in a browser. The setup wizard asks for the setup code, which you can find with `docker compose logs monita`, and creates the owner account. To skip the wizard, set the first account in `.env` instead:
 
 ```env
 # Optional. Leave these out to create the first account in the setup wizard.
