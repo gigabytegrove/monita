@@ -135,6 +135,7 @@ func New(dialect, connection, defaultUser, defaultPass string, strength int, cre
 		new(model.MessageMention),
 		new(model.MessageTemplate),
 		new(model.SavedMessageSearch),
+		new(model.PairingCode),
 	); err != nil {
 		return nil, err
 	}
@@ -166,7 +167,9 @@ func New(dialect, connection, defaultUser, defaultPass string, strength int, cre
 
 	userCount := int64(0)
 	db.Find(new(model.User)).Count(&userCount)
-	if createDefaultUserIfNotExist && userCount == 0 {
+	// Without a configured password no default account is created. The first-run
+	// setup in the web UI creates the owner instead.
+	if createDefaultUserIfNotExist && userCount == 0 && defaultPass != "" {
 		pass, err := password.CreatePassword(defaultPass, strength)
 		if err != nil {
 			return nil, err

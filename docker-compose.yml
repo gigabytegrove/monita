@@ -11,7 +11,7 @@ services:
       - .env
     environment:
       MONITA_DEFAULTUSER_NAME: "${MONITA_DEFAULTUSER_NAME:-admin}"
-      MONITA_DEFAULTUSER_PASS: "${MONITA_DEFAULTUSER_PASS:?Set MONITA_DEFAULTUSER_PASS in .env}"
+      MONITA_DEFAULTUSER_PASS: "${MONITA_DEFAULTUSER_PASS:-}"
       MONITA_REPOSITORY: "gigabytegrove/monita"
       MONITA_RUNTIME_DIR: "/app/data/.monita-runtime"
     volumes:

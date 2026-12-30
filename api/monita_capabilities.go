@@ -36,6 +36,8 @@ type MonitaCapabilityFlags struct {
 	TypingPresence       bool `json:"typingPresence"`
 	ChatNotifications    bool `json:"chatNotifications"`
 	Mentions             bool `json:"mentions"`
+	Pairing              bool `json:"pairing"`
+	Upcoming             bool `json:"upcoming"`
 }
 
 func (a *MonitaCapabilitiesAPI) Get(ctx *gin.Context) {
@@ -63,6 +65,8 @@ func (a *MonitaCapabilitiesAPI) Get(ctx *gin.Context) {
 			TypingPresence:       true,
 			ChatNotifications:    true,
 			Mentions:             true,
+			Pairing:              true,
+			Upcoming:             true,
 		},
 	})
 }

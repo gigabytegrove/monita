@@ -205,6 +205,12 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 	connectorHandler := api.ConnectorAPI{DB: db, Runtime: connectorManager}
 	serviceHandler := api.ServiceAccountAPI{DB: db, Publisher: automationEngine}
 	loginLimiter := security.NewFixedWindowLimiter(10, 5*time.Minute)
+	pairingLimiter := security.NewFixedWindowLimiter(10, 5*time.Minute)
+	pairingHandler := api.PairingAPI{DB: db}
+	setupHandler := api.SetupAPI{DB: db, Users: &userHandler, LocalAuthEnabled: conf.LocalAuthEnabled}
+	if err := setupHandler.Prepare(); err != nil {
+		log.Error().Err(err).Msg("Could not prepare first-run setup")
+	}
 
 	pluginManager, err := plugin.NewManager(db, conf.PluginsDir, g.Group("/plugin/:id/custom/"), streamHandler)
 	if err != nil {
@@ -230,6 +236,11 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 	loginRateLimit := security.RateLimitMiddleware(loginLimiter, func(ctx *gin.Context) string { return ctx.ClientIP() })
 	g.POST("/auth/passkey/login/options", loginRateLimit, passkeyHandler.LoginOptions)
 	g.POST("/auth/passkey/login/verify", loginRateLimit, passkeyHandler.LoginVerify)
+	pairingRateLimit := security.RateLimitMiddleware(pairingLimiter, func(ctx *gin.Context) string { return ctx.ClientIP() })
+	g.POST("/pairing/redeem", pairingRateLimit, pairingHandler.Redeem)
+	g.GET("/setup", setupHandler.Status)
+	g.POST("/setup", pairingRateLimit, setupHandler.Complete)
+	api.RegisterPairPage(g)
 	if conf.LDAP.Enabled {
 		g.POST("/auth/ldap/login", loginRateLimit, ldapHandler.Login)
 	}
@@ -413,6 +424,11 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 			clientAuth.POST("/auth/ldap/elevate", ldapHandler.Elevate)
 		}
 		clientAuth.POST("/auth/logout", sessionHandler.Logout)
+		clientAuth.POST("/pairing", pairingHandler.Create)
+		clientAuth.GET("/pairing/:id", pairingHandler.Status)
+		clientAuth.DELETE("/pairing/:id", pairingHandler.Cancel)
+		clientAuth.PUT("/current/client", pairingHandler.UpdateCurrentApp)
+		clientAuth.GET("/automation/upcoming", pairingHandler.Upcoming)
 		clientAuth.GET("/automation/quiet-hours", automationHandler.GetQuietHours)
 		clientAuth.PUT("/automation/quiet-hours", automationHandler.SaveQuietHours)
 		clientAuth.GET("/automation/digest", automationHandler.GetDigest)
@@ -476,6 +492,8 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 		adminSession.GET("/group/:id/members", groupHandler.GetMembers)
 		adminSession.POST("/group/:id/members", groupHandler.AddMember)
 
+		adminSession.GET("/admin/public-url", pairingHandler.GetPublicURL)
+		adminSession.PUT("/admin/public-url", pairingHandler.SetPublicURL)
 		adminSession.GET("/integration/webhook", automationHandler.GetWebhookRoutes)
 		adminSession.POST("/integration/webhook", automationHandler.CreateWebhookRoute)
 		adminSession.PUT("/integration/webhook/:id", automationHandler.UpdateWebhookRoute)

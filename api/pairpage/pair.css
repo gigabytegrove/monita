@@ -1,0 +1,11 @@
+:root{color-scheme:light dark;--bg:#F4F7FA;--ink:#111B30;--dim:#46546E;--blue:#256AEC;--link:#1D5BD0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:400px;text-align:center}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:28px 0 12px}
+p{margin:6px 0;overflow-wrap:anywhere}
+a{display:grid;place-items:center;min-height:52px;border-radius:26px;font-weight:700;text-decoration:none}
+.main{margin-top:26px;background:var(--blue);color:#fff}
+.plain{color:var(--link)}
+.small{margin-top:18px;font-size:15px;color:var(--dim)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B121A;--ink:#EDF3F8;--dim:#A9B7C7;--link:#8FC2F5}img{content:url(static/monita-logo-dark.svg)}}

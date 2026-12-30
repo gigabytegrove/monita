@@ -51,6 +51,16 @@ type Client struct {
 	// read only: true
 	// example: 2019-01-01T00:00:00Z
 	ExpiresAt *time.Time `gorm:"index" json:"expiresAt,omitempty"`
+	// The kind of Monita app using this client, when it identified itself.
+	//
+	// read only: true
+	// example: android
+	Kind string `gorm:"type:varchar(24)" json:"kind,omitempty"`
+	// The app version reported by the client.
+	//
+	// read only: true
+	// example: 3.0.0
+	AppVersion string `gorm:"type:varchar(40)" json:"appVersion,omitempty"`
 }
 
 func (c *Client) PopulateExpiresAt() {

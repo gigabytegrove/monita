@@ -110,6 +110,9 @@ type Configuration struct {
 	NoColor           string
 }
 
+// examplePassword is the placeholder shipped in older .env.example files.
+const examplePassword = "CHANGE-THIS-PASSWORD"
+
 // Get returns the configuration extracted from env variables.
 func Get() (*Configuration, []FutureLog) {
 	c := &Configuration{
@@ -133,7 +136,6 @@ func Get() (*Configuration, []FutureLog) {
 		},
 		DefaultUser: DefaultUser{
 			Name: "admin",
-			Pass: "admin",
 		},
 		PassStrength:      10,
 		UploadedImagesDir: "data/images",
@@ -199,6 +201,10 @@ func Get() (*Configuration, []FutureLog) {
 
 	add(parseString(&c.DefaultUser.Name, EnvDefaultUserName))
 	add(parseString(&c.DefaultUser.Pass, EnvDefaultUserPass))
+	if c.DefaultUser.Pass == examplePassword {
+		// The example value was never changed, so use first-run setup instead.
+		c.DefaultUser.Pass = ""
+	}
 
 	add(parseInt(&c.PassStrength, EnvPassStrength))
 	add(parseString(&c.UploadedImagesDir, EnvUploadedImagesDir))
