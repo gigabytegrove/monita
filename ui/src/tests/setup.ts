@@ -12,6 +12,8 @@ import {startDex, DexUser, DexInstance} from './dex';
 export interface MonitaTest {
     url: string;
     close: () => Promise<void>;
+    stopServer: () => Promise<void>;
+    startServer: () => Promise<void>;
     browser: Browser;
     page: Page;
 }
@@ -66,7 +68,7 @@ export const newTest = async (
 
     await buildGoExecutable(monitaFile);
 
-    const monitaInstance = startMonita(monitaFile, port, pluginsDir, env);
+    let monitaInstance = startMonita(monitaFile, port, pluginsDir, env);
 
     const monitaURL = 'http://localhost:' + port;
     await waitForMonita('http-get://localhost:' + port);
@@ -78,14 +80,19 @@ export const newTest = async (
     await page.setViewport({width: 1920, height: 1080});
     await page.goto(monitaURL);
 
+    const stopServer = () =>
+        new Promise<void>((resolve) => kill(monitaInstance.pid!, 'SIGKILL', () => resolve()));
+
+    const startServer = async () => {
+        monitaInstance = startMonita(monitaFile, port, pluginsDir, env);
+        await waitForMonita('http-get://localhost:' + port);
+    };
+
     return {
+        stopServer,
+        startServer,
         close: async () => {
-            await Promise.all([
-                browser.close(),
-                new Promise((resolve) =>
-                    kill(monitaInstance.pid!, 'SIGKILL', () => resolve(undefined))
-                ),
-            ]);
+            await Promise.all([browser.close(), stopServer()]);
             rimrafSync(monitaFile, {maxRetries: 8});
             dex?.close();
         },

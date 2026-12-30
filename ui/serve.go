@@ -60,6 +60,7 @@ func Register(
 	ui.GET("/", serveFile("index.html", "text/html", replaceConfig))
 	ui.GET("/index.html", serveFile("index.html", "text/html", replaceConfig))
 	ui.GET("/manifest.json", serveFile("manifest.json", "application/json", noop))
+	ui.GET("/sw.js", serveFile("sw.js", "text/javascript; charset=utf-8", noop))
 
 	subBox, err := fs.Sub(box, "build")
 	if err != nil {

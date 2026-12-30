@@ -35,6 +35,7 @@
 
 ### Fixed
 
+- Monita opens without a connection once you have visited it over HTTPS, and tells you the server is away. The file behind this was never served before. Only the app itself is kept on the device, never messages, pictures or attachments.
 - The private address of a plugin is masked in the server log.
 - Messages from a plugin no longer wait while another plugin is turned on or off.
 - "Cancel elevation" ended nothing and extended administrator access to the policy maximum. It now ends the access at once.

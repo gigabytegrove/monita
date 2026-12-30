@@ -35,6 +35,7 @@ import Integrations from '../integration/Integrations';
 import Automation from '../automation/Automation';
 import SystemAdministration from '../admin/SystemAdministration';
 import {observer} from 'mobx-react-lite';
+import ServerAway from '../common/ServerAway';
 import {ConnectionErrorBanner} from '../common/ConnectionErrorBanner';
 import {useStores} from '../stores';
 import {SnackbarProvider} from 'notistack';
@@ -77,6 +78,8 @@ const Layout = observer(() => {
     const [navOpen, setNavOpen] = React.useState(false);
     const desktop = useMediaQuery('(min-width: 900px)');
     const setup = useFirstRunSetup(authenticating, loggedIn);
+    // Without an answer it is not known who is signed in, so don't ask for a password.
+    const away = loggedIn ? null : connectionErrorMessage;
     const account = {
         name: displayName || name,
         admin,
@@ -105,7 +108,7 @@ const Layout = observer(() => {
                 <HashRouter>
                     <CssBaseline />
                     <div key={refreshKey}>
-                        {connectionErrorMessage && (
+                        {connectionErrorMessage && !away && (
                             <ConnectionErrorBanner
                                 height={64}
                                 retry={() => tryReconnect()}
@@ -113,7 +116,9 @@ const Layout = observer(() => {
                             />
                         )}
 
-                        {setup.active ? (
+                        {away ? (
+                            <ServerAway message={away} retry={() => tryReconnect()} />
+                        ) : setup.active ? (
                             <SetupWizard
                                 onFinish={setup.finish}
                                 {...{currentTheme, setCurrentTheme}}
