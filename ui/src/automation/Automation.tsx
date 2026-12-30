@@ -24,7 +24,12 @@ import History from '@mui/icons-material/History';
 import DefaultPage from '../common/DefaultPage';
 import SurfaceCard from '../common/SurfaceCard';
 import ConfirmDialog from '../common/ConfirmDialog';
-import {PriorityField, TimeOfDayField, TimezoneField} from '../common/NotificationFields';
+import {
+    PriorityField,
+    TimeOfDayField,
+    TimezoneField,
+    priorityLabel,
+} from '../common/NotificationFields';
 import * as config from '../config';
 import {useStores} from '../stores';
 import {
@@ -201,6 +206,9 @@ const Automation = () => {
                                     channelName(channels, item.sourceApplicationId) +
                                     ' gets a message at priority ' +
                                     item.minPriority +
+                                    ' (' +
+                                    priorityLabel(item.minPriority) +
+                                    ')' +
                                     ' or higher and nobody acknowledges it for ' +
                                     minutes(item.delayMinutes) +
                                     ', send it to ' +

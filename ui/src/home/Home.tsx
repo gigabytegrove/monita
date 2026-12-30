@@ -12,6 +12,8 @@ import {TimeAgoFormatter} from '../common/TimeAgoFormatter';
 import {useSources} from '../connections/useConnections';
 import {useStores} from '../stores';
 import * as config from '../config';
+import {UpdateAvailableBanner} from '../update/UpdateStatus';
+import {RecentChannels, ServerOverview} from './ServerOverview';
 import {IMessage, IQuietHoursPolicy, IUpcomingItem} from '../types';
 
 const AllMessages = -1;
@@ -321,6 +323,11 @@ const Home = observer(() => {
                 pb: 4,
             }}>
             <Box component="main" sx={{minWidth: 0}}>
+                {admin && (
+                    <Box sx={{mb: 2, '&:empty': {display: 'none'}}}>
+                        <UpdateAvailableBanner />
+                    </Box>
+                )}
                 <Typography variant="h4" component="h1" sx={{mb: 2.5}}>
                     {open === 0
                         ? 'Nothing needs you'
@@ -404,6 +411,7 @@ const Home = observer(() => {
                         See all messages
                     </Button>
                 )}
+                <RecentChannels />
             </Box>
 
             <Stack component="aside" spacing={4} sx={{minWidth: 0}}>
@@ -486,6 +494,7 @@ const Home = observer(() => {
                         </Button>
                     </Box>
                 )}
+                <ServerOverview />
             </Stack>
         </Box>
     );

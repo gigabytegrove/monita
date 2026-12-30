@@ -50,7 +50,7 @@ const Layout = observer(() => {
         currentUser: {
             loggedIn,
             authenticating,
-            user: {name, displayName},
+            user: {name, displayName, admin},
             logout,
             tryReconnect,
             connectionErrorMessage,
@@ -79,6 +79,7 @@ const Layout = observer(() => {
     const setup = useFirstRunSetup(authenticating, loggedIn);
     const account = {
         name: displayName || name,
+        admin,
         version,
         logout,
         currentTheme,
@@ -113,7 +114,10 @@ const Layout = observer(() => {
                         )}
 
                         {setup.active ? (
-                            <SetupWizard onFinish={setup.finish} />
+                            <SetupWizard
+                                onFinish={setup.finish}
+                                {...{currentTheme, setCurrentTheme}}
+                            />
                         ) : (
                             <>
                                 {loggedIn && !desktop && (
@@ -144,7 +148,12 @@ const Layout = observer(() => {
                                             overflowX: 'hidden',
                                         }}>
                                         <Routes>
-                                            <Route path="/login" element={<Login />} />
+                                            <Route
+                                                path="/login"
+                                                element={
+                                                    <Login {...{currentTheme, setCurrentTheme}} />
+                                                }
+                                            />
                                             <Route path="/" element={authed(<Home />)} />
                                             <Route
                                                 path="/messages"

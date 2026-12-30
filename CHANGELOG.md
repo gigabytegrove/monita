@@ -10,6 +10,7 @@
 
 ### Setup
 
+- Name your first channels right in the setup wizard.
 - New installs open a setup wizard. It needs the one-time code printed in the server log.
 - New installs no longer start with admin/admin. To create the first account without the wizard, set `MONITA_DEFAULTUSER_PASS`. Existing accounts are not affected.
 - Connect Android, Chrome and Home Assistant with a one-time code or QR code instead of a password or token. Codes work once and expire after 10 minutes.

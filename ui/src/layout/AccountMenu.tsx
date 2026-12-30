@@ -7,31 +7,25 @@ import {
     ListItemText,
     Menu,
     MenuItem,
-    ToggleButton,
-    ToggleButtonGroup,
     Typography,
 } from '@mui/material';
 import ExitToApp from '@mui/icons-material/ExitToApp';
 import InstallDesktop from '@mui/icons-material/InstallDesktop';
 import Settings from '@mui/icons-material/Settings';
 import {Link} from 'react-router';
-import {isThemeKey, ThemeKey} from './theme';
+import AppearancePicker, {AppearanceProps} from './AppearancePicker';
+import {useInstallPrompt} from './useInstallPrompt';
 
-interface BeforeInstallPromptEvent extends Event {
-    prompt: () => Promise<void>;
-    userChoice: Promise<{outcome: 'accepted' | 'dismissed'; platform: string}>;
-}
-
-export interface AccountMenuProps {
+export interface AccountMenuProps extends AppearanceProps {
     name: string;
+    admin: boolean;
     version: string;
     logout: VoidFunction;
-    currentTheme: ThemeKey;
-    setCurrentTheme: (theme: ThemeKey) => void;
 }
 
 const AccountMenu = ({
     name,
+    admin,
     version,
     logout,
     currentTheme,
@@ -39,30 +33,9 @@ const AccountMenu = ({
     compact,
 }: AccountMenuProps & {compact?: boolean}) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [installPrompt, setInstallPrompt] = React.useState<BeforeInstallPromptEvent | null>(null);
     const close = () => setAnchorEl(null);
 
-    React.useEffect(() => {
-        const onPrompt = (event: Event) => {
-            event.preventDefault();
-            setInstallPrompt(event as BeforeInstallPromptEvent);
-        };
-        const onInstalled = () => setInstallPrompt(null);
-        window.addEventListener('beforeinstallprompt', onPrompt);
-        window.addEventListener('appinstalled', onInstalled);
-        return () => {
-            window.removeEventListener('beforeinstallprompt', onPrompt);
-            window.removeEventListener('appinstalled', onInstalled);
-        };
-    }, []);
-
-    const install = async () => {
-        close();
-        if (!installPrompt) return;
-        await installPrompt.prompt();
-        await installPrompt.userChoice;
-        setInstallPrompt(null);
-    };
+    const install = useInstallPrompt();
 
     return (
         <>
@@ -107,24 +80,33 @@ const AccountMenu = ({
                 <Box sx={{px: 2, pt: 1, pb: 1.5}}>
                     <Typography sx={{fontWeight: 700}}>{name}</Typography>
                     <Typography variant="body2" color="textSecondary">
-                        Monita {version}
+                        {admin ? 'Administrator' : 'Member'} ·{' '}
+                        <Box
+                            component="a"
+                            href={
+                                version.startsWith('master-')
+                                    ? `https://github.com/gigabytegrove/monita/commit/${version.replace('master-', '')}`
+                                    : 'https://github.com/gigabytegrove/monita/releases'
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            sx={{color: 'primary.main'}}>
+                            Monita {version}
+                        </Box>
                     </Typography>
-                    <ToggleButtonGroup
-                        exclusive
-                        size="small"
-                        aria-label="Appearance"
-                        value={currentTheme}
-                        onChange={(_, value: string | null) =>
-                            isThemeKey(value) && setCurrentTheme(value)
-                        }
-                        sx={{mt: 1.25}}>
-                        <ToggleButton value="light">Light</ToggleButton>
-                        <ToggleButton value="dark">Dark</ToggleButton>
-                        <ToggleButton value="system">System</ToggleButton>
-                    </ToggleButtonGroup>
+                    <Box sx={{mt: 1.25}}>
+                        <AppearancePicker
+                            currentTheme={currentTheme}
+                            setCurrentTheme={setCurrentTheme}
+                        />
+                    </Box>
                 </Box>
-                {installPrompt && (
-                    <MenuItem onClick={() => void install()}>
+                {install && (
+                    <MenuItem
+                        onClick={() => {
+                            close();
+                            void install();
+                        }}>
                         <ListItemIcon>
                             <InstallDesktop fontSize="small" />
                         </ListItemIcon>

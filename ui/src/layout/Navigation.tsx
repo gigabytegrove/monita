@@ -20,6 +20,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import NotificationsNone from '@mui/icons-material/NotificationsNone';
 import NotificationsOff from '@mui/icons-material/NotificationsOff';
+import Public from '@mui/icons-material/Public';
 import {Link, useLocation} from 'react-router';
 import {observer} from 'mobx-react-lite';
 import Logo from '../common/Logo';
@@ -56,6 +57,7 @@ const manageItems: NavItem[] = [
     {id: 'navigate-plugins', label: 'Plugins', to: '/plugins'},
     {label: 'Security and backups', to: '/system', adminOnly: true},
     {label: 'Audit log', to: '/audit', adminOnly: true},
+    {label: 'Settings', to: '/settings'},
 ];
 
 const usesDefaultImage = (image: string) => !image || image.endsWith('defaultapp.png');
@@ -103,6 +105,11 @@ const Navigation = observer(({desktop, navOpen, setNavOpen, ...account}: IProps)
             unread.set(message.appid, (unread.get(message.appid) || 0) + 1);
         }
     });
+
+    const channelGroups = [
+        {label: 'Alerts', apps: appStore.getItems().filter((app) => !isChatChannel(app))},
+        {label: 'Chats', apps: appStore.getItems().filter(isChatChannel)},
+    ].filter((group) => group.apps.length > 0);
 
     const link = (item: NavItem, dense = false) => (
         <ListItemButton
@@ -162,50 +169,74 @@ const Navigation = observer(({desktop, navOpen, setNavOpen, ...account}: IProps)
                     </IconButton>
                 </Tooltip>
             </Stack>
-            <List disablePadding>
-                {appStore.getItems().map((app) => {
-                    const to = `/channels/${app.id}`;
-                    const count = unread.get(app.id) || 0;
-                    return (
-                        <ListItemButton
-                            key={app.id}
-                            className="item channel-shortcut"
-                            component={Link}
-                            to={to}
-                            selected={location.pathname === to}
-                            onClick={() => setNavOpen(false)}
-                            sx={{minHeight: 42, py: 0, gap: 1.25}}>
-                            <ChannelIcon app={app} />
-                            <ListItemText
-                                primary={app.name}
-                                slotProps={{
-                                    primary: {noWrap: true, sx: {fontWeight: count ? 700 : 500}},
-                                }}
-                            />
-                            {app.receiveNotifications === false && (
-                                <NotificationsOff
-                                    titleAccess="Muted"
-                                    sx={{fontSize: 17, color: 'text.secondary'}}
+            {appStore.getItems().length === 0 && (
+                <Typography variant="body2" color="textSecondary" sx={{px: 2, py: 1}}>
+                    No channels yet
+                </Typography>
+            )}
+            {channelGroups.map((group) => (
+                <List
+                    key={group.label}
+                    disablePadding
+                    sx={{mb: 1}}
+                    subheader={
+                        <Typography
+                            component="li"
+                            variant="body2"
+                            color="textSecondary"
+                            sx={{display: 'flex', justifyContent: 'space-between', px: 2, py: 0.5}}>
+                            <span>{group.label}</span>
+                            <span>{group.apps.length}</span>
+                        </Typography>
+                    }>
+                    {group.apps.map((app) => {
+                        const to = `/channels/${app.id}`;
+                        const count = unread.get(app.id) || 0;
+                        return (
+                            <ListItemButton
+                                key={app.id}
+                                className="item channel-shortcut"
+                                component={Link}
+                                to={to}
+                                selected={location.pathname === to}
+                                onClick={() => setNavOpen(false)}
+                                sx={{minHeight: 42, py: 0, gap: 1.25}}>
+                                <ChannelIcon app={app} />
+                                <ListItemText
+                                    primary={app.name}
+                                    slotProps={{
+                                        primary: {
+                                            noWrap: true,
+                                            sx: {fontWeight: count ? 700 : 500},
+                                        },
+                                    }}
                                 />
-                            )}
-                            {count > 0 && (
-                                <Typography
-                                    component="span"
-                                    aria-label={`${count} unread`}
-                                    color="primary"
-                                    sx={{fontSize: '0.875rem', fontWeight: 700}}>
-                                    {count}
-                                </Typography>
-                            )}
-                        </ListItemButton>
-                    );
-                })}
-                {appStore.getItems().length === 0 && (
-                    <Typography variant="body2" color="textSecondary" sx={{px: 2, py: 1}}>
-                        No channels yet
-                    </Typography>
-                )}
-            </List>
+                                {app.autoAssign && (
+                                    <Public
+                                        titleAccess="Everyone gets this channel"
+                                        sx={{fontSize: 17, color: 'text.secondary'}}
+                                    />
+                                )}
+                                {app.receiveNotifications === false && (
+                                    <NotificationsOff
+                                        titleAccess="Muted"
+                                        sx={{fontSize: 17, color: 'text.secondary'}}
+                                    />
+                                )}
+                                {count > 0 && (
+                                    <Typography
+                                        component="span"
+                                        aria-label={`${count} unread`}
+                                        color="primary"
+                                        sx={{fontSize: '0.875rem', fontWeight: 700}}>
+                                        {count}
+                                    </Typography>
+                                )}
+                            </ListItemButton>
+                        );
+                    })}
+                </List>
+            ))}
 
             <Box sx={{mt: 'auto', pt: 3}}>
                 {askNotifications && (

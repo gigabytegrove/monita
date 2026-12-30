@@ -2,6 +2,8 @@ import React from 'react';
 import {Box, Button, Chip, Divider, Stack, TextField, Typography} from '@mui/material';
 import DefaultPage from '../common/DefaultPage';
 import Logo from '../common/Logo';
+import AppearancePicker, {AppearanceProps} from '../layout/AppearancePicker';
+import {useInstallPrompt} from '../layout/useInstallPrompt';
 import SurfaceCard from '../common/SurfaceCard';
 import * as config from '../config';
 import RegistrationDialog from './Register';
@@ -11,7 +13,8 @@ import {useNavigate, useSearchParams} from 'react-router';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import Key from '@mui/icons-material/Key';
 
-const Login = observer(() => {
+const Login = observer((appearance: AppearanceProps) => {
+    const install = useInstallPrompt();
     const [username, setUsername] = React.useState('');
     const [password, setPassword] = React.useState('');
     const [mfaCode, setMfaCode] = React.useState('');
@@ -207,6 +210,19 @@ const Login = observer(() => {
                     </Stack>
                 </Stack>
             </SurfaceCard>
+
+            <Stack
+                direction="row"
+                spacing={1.5}
+                useFlexGap
+                sx={{mt: 2, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap'}}>
+                <AppearancePicker {...appearance} />
+                {install && (
+                    <Button variant="outlined" onClick={() => void install()}>
+                        Install Monita
+                    </Button>
+                )}
+            </Stack>
 
             {registerDialog && (
                 <RegistrationDialog

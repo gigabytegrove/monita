@@ -169,15 +169,13 @@ const Message = ({
                                 sx={{fontSize: '0.98rem', lineHeight: 1.25}}>
                                 {title}
                             </Typography>
-                            {priority >= 8 && (
-                                <Chip size="small" color="error" label="High priority" />
-                            )}
+                            {priority >= 8 && <Chip size="small" color="error" label="Critical" />}
                             {priority >= 4 && priority < 8 && (
                                 <Chip
                                     size="small"
                                     color="warning"
                                     variant="outlined"
-                                    label="Elevated"
+                                    label="High"
                                 />
                             )}
                             {acknowledgedByAnyone && (
@@ -314,7 +312,7 @@ const Message = ({
                     </Stack>
                 )}
 
-                {fAcknowledge && !fRestore && (
+                {fAcknowledge && (
                     <AcknowledgeActions
                         acknowledged={Boolean(acknowledged)}
                         quiet={priority < 8}
