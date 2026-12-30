@@ -29,6 +29,7 @@ type Database interface {
 	CreatePluginConf(p *model.PluginConf) error
 	GetPluginConfByApplicationID(appid uint) (*model.PluginConf, error)
 	UpdatePluginConf(p *model.PluginConf) error
+	UpdatePluginStorage(id uint, storage []byte) error
 	CreateMessage(message *model.Message) error
 	GetPluginConfByID(id uint) (*model.PluginConf, error)
 	GetPluginConfByToken(token string) (*model.PluginConf, error)
@@ -58,11 +59,16 @@ type Manager struct {
 	db          Database
 	mux         *gin.RouterGroup
 	directory   string
-	dispatcher  Dispatcher
+
+	// dispatcherMutex is separate from mutex, because plugins may send messages
+	// while mutex is held to enable or disable one of them.
+	dispatcherMutex sync.RWMutex
+	dispatcher      Dispatcher
 }
 
-// NewManager created a Manager from configurations.
-func NewManager(db Database, directory string, mux *gin.RouterGroup, notifier Notifier) (*Manager, error) {
+// NewManager created a Manager from configurations. The built-in plugins are
+// available next to the plugins found in the directory.
+func NewManager(db Database, directory string, mux *gin.RouterGroup, notifier Notifier, builtIn ...compat.Plugin) (*Manager, error) {
 	manager := &Manager{
 		mutex:       &sync.RWMutex{},
 		instances:   map[uint]compat.PluginInstance{},
@@ -88,9 +94,9 @@ func NewManager(db Database, directory string, mux *gin.RouterGroup, notifier No
 				internalMsg.Extras, _ = json.Marshal(message.Message.Extras)
 			}
 
-			manager.mutex.RLock()
+			manager.dispatcherMutex.RLock()
 			dispatcher := manager.dispatcher
-			manager.mutex.RUnlock()
+			manager.dispatcherMutex.RUnlock()
 			if dispatcher != nil {
 				external, err := dispatcher.StoreAndDeliver(internalMsg)
 				if err != nil {
@@ -112,6 +118,11 @@ func NewManager(db Database, directory string, mux *gin.RouterGroup, notifier No
 		}
 	}()
 
+	for _, p := range builtIn {
+		if err := manager.LoadPlugin(p); err != nil {
+			return nil, err
+		}
+	}
 	if err := manager.loadPlugins(directory); err != nil {
 		return nil, err
 	}
@@ -127,6 +138,26 @@ func NewManager(db Database, directory string, mux *gin.RouterGroup, notifier No
 	}
 
 	return manager, nil
+}
+
+// ErrBuiltIn is returned when somebody tries to remove or replace a plugin that is part of Monita.
+var ErrBuiltIn = errors.New("this plugin is part of Monita. It is updated with Monita and can be turned off, but not removed")
+
+// ErrAdminOnly is returned when a plugin may only be used by administrators.
+var ErrAdminOnly = errors.New("only administrators can use this plugin")
+
+// BuiltIn returns the plugin if it is part of Monita.
+func (m *Manager) BuiltIn(modulePath string) (compat.BuiltInPlugin, bool) {
+	m.mutex.RLock()
+	defer m.mutex.RUnlock()
+	p, ok := m.plugins[modulePath].(compat.BuiltInPlugin)
+	return p, ok
+}
+
+// isAdmin looks the user up, because the role can change while a plugin runs.
+func (m *Manager) isAdmin(userID uint) bool {
+	user, err := m.db.GetUserByID(userID)
+	return err == nil && user != nil && user.Admin
 }
 
 // MaxPluginUploadBytes is the maximum size accepted for a plugin uploaded through the API.
@@ -250,8 +281,8 @@ func (m *Manager) InstallPlugin(filename string, source io.Reader) (compat.Info,
 
 // SetDispatcher routes plugin notifications through Monita's shared delivery policy engine.
 func (m *Manager) SetDispatcher(dispatcher Dispatcher) {
-	m.mutex.Lock()
-	defer m.mutex.Unlock()
+	m.dispatcherMutex.Lock()
+	defer m.dispatcherMutex.Unlock()
 	m.dispatcher = dispatcher
 }
 
@@ -283,6 +314,9 @@ func (m *Manager) UninstallPlugin(modulePath string) error {
 	modulePath = strings.TrimSpace(modulePath)
 	if modulePath == "" {
 		return errors.New("plugin module path is required")
+	}
+	if _, ok := m.BuiltIn(modulePath); ok {
+		return ErrBuiltIn
 	}
 
 	users, err := m.db.GetUsers()
@@ -342,6 +376,9 @@ func (m *Manager) StagePluginUpdate(modulePath, filename string, source io.Reade
 	if modulePath == "" {
 		return "", errors.New("plugin module path is required")
 	}
+	if _, ok := m.BuiltIn(modulePath); ok {
+		return "", ErrBuiltIn
+	}
 	m.mutex.RLock()
 	currentPath, exists := m.pluginFiles[modulePath]
 	m.mutex.RUnlock()
@@ -393,9 +430,20 @@ func (m *Manager) SetPluginEnabled(pluginID uint, enabled bool) error {
 	if conf.Enabled == enabled {
 		return ErrAlreadyEnabledOrDisabled
 	}
+	builtIn, isBuiltIn := m.BuiltIn(conf.ModulePath)
+	if enabled && isBuiltIn && builtIn.AdminOnly() && !m.isAdmin(conf.UserID) {
+		return ErrAdminOnly
+	}
 
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
+
+	if enabled && isBuiltIn && conf.ApplicationID == 0 {
+		// A built-in plugin gets its channel the first time it is turned on.
+		if err := m.connectMessenger(instance, builtIn.PluginInfo(), conf); err != nil {
+			return err
+		}
+	}
 
 	if enabled {
 		err = instance.Enable()
@@ -585,6 +633,10 @@ func (m *Manager) initializeSingleUserPlugin(userCtx compat.UserContext, p compa
 	info := p.PluginInfo()
 	instance := p.NewPluginInstance(userCtx)
 	userID := userCtx.ID
+	_, isBuiltIn := p.(compat.BuiltInPlugin)
+	if checked, ok := instance.(compat.BuiltInInstance); ok {
+		checked.SetAdminCheck(func() bool { return m.isAdmin(userID) })
+	}
 
 	pluginConf, err := m.db.GetPluginConfByUserAndPath(userID, info.ModulePath)
 	if err != nil {
@@ -593,7 +645,7 @@ func (m *Manager) initializeSingleUserPlugin(userCtx compat.UserContext, p compa
 
 	if pluginConf == nil {
 		var err error
-		pluginConf, err = m.createPluginConf(instance, info, userID)
+		pluginConf, err = m.createPluginConf(instance, info, userID, !isBuiltIn)
 		if err != nil {
 			return err
 		}
@@ -602,25 +654,16 @@ func (m *Manager) initializeSingleUserPlugin(userCtx compat.UserContext, p compa
 	m.instances[pluginConf.ID] = instance
 
 	if compat.HasSupport(instance, compat.Messenger) {
-		if pluginConf.ApplicationID == 0 {
-			// The Messenger capability was added after this plugin was first
-			// initialized for the user, so no internal application exists yet.
-			// Create one now, otherwise messages would be stored with
-			// application_id = 0 and become orphaned (not shown, not deletable).
-			app, err := m.createInternalApplication(info, userID)
-			if err != nil {
-				return err
-			}
-			pluginConf.ApplicationID = app.ID
-			if err := m.db.UpdatePluginConf(pluginConf); err != nil {
+		// The Messenger capability may have been added after this plugin was
+		// first initialized for the user, so no internal application exists yet.
+		// connectMessenger creates one, otherwise messages would be stored with
+		// application_id = 0 and become orphaned (not shown, not deletable).
+		// Built-in plugins wait for it until they are turned on.
+		if !isBuiltIn || pluginConf.ApplicationID != 0 || pluginConf.Enabled {
+			if err := m.connectMessenger(instance, info, pluginConf); err != nil {
 				return err
 			}
 		}
-		instance.SetMessageHandler(redirectToChannel{
-			ApplicationID: pluginConf.ApplicationID,
-			UserID:        pluginConf.UserID,
-			Messages:      m.messages,
-		})
 	}
 	if compat.HasSupport(instance, compat.Storager) {
 		instance.SetStorageHandler(dbStorageHandler{pluginConf.ID, m.db})
@@ -682,7 +725,7 @@ func (m *Manager) initializeConfigurerForSingleUserPlugin(instance compat.Plugin
 	}
 }
 
-func (m *Manager) createPluginConf(instance compat.PluginInstance, info compat.Info, userID uint) (*model.PluginConf, error) {
+func (m *Manager) createPluginConf(instance compat.PluginInstance, info compat.Info, userID uint, withApplication bool) (*model.PluginConf, error) {
 	pluginConf := &model.PluginConf{
 		UserID:     userID,
 		ModulePath: info.ModulePath,
@@ -691,7 +734,7 @@ func (m *Manager) createPluginConf(instance compat.PluginInstance, info compat.I
 	if compat.HasSupport(instance, compat.Configurer) {
 		pluginConf.Config, _ = yaml.Marshal(instance.DefaultConfig())
 	}
-	if compat.HasSupport(instance, compat.Messenger) {
+	if withApplication && compat.HasSupport(instance, compat.Messenger) {
 		app, err := m.createInternalApplication(info, userID)
 		if err != nil {
 			return nil, err
@@ -702,6 +745,26 @@ func (m *Manager) createPluginConf(instance compat.PluginInstance, info compat.I
 		return nil, err
 	}
 	return pluginConf, nil
+}
+
+// connectMessenger makes sure the plugin has a channel and sends its messages there.
+func (m *Manager) connectMessenger(instance compat.PluginInstance, info compat.Info, conf *model.PluginConf) error {
+	if conf.ApplicationID == 0 {
+		app, err := m.createInternalApplication(info, conf.UserID)
+		if err != nil {
+			return err
+		}
+		conf.ApplicationID = app.ID
+		if err := m.db.UpdatePluginConf(conf); err != nil {
+			return err
+		}
+	}
+	instance.SetMessageHandler(redirectToChannel{
+		ApplicationID: conf.ApplicationID,
+		UserID:        conf.UserID,
+		Messages:      m.messages,
+	})
+	return nil
 }
 
 // createInternalApplication creates the auto generated internal application a

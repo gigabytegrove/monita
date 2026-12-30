@@ -15,13 +15,28 @@
 - New installs no longer start with admin/admin. To create the first account without the wizard, set `MONITA_DEFAULTUSER_PASS`. Existing accounts are not affected.
 - Connect Android, Chrome and Home Assistant with a one-time code or QR code instead of a password or token. Codes work once and expire after 10 minutes.
 
+### Plugins
+
+- Six plugins now come with Monita. They are off until you turn them on, and each sends to its own channel.
+  - **Uptime** tells you when a website or server stops answering, and when it is back.
+  - **Certificates and domains** warns you before a certificate or a domain name runs out.
+  - **Docker watch** tells you when a container stops, becomes unhealthy, keeps restarting or has an update.
+  - **Weather Wire Network** sends weather alerts for the counties you choose.
+  - **AdGuard Cluster Manager** receives your cluster's signed events, and warns you when no node answers.
+  - **Repo Depot** receives app updates, failed installs, stopped apps and offline machines.
+- They have a settings form and a live status. Editing the settings as YAML is still possible.
+- See [docs/PLUGINS.md](docs/PLUGINS.md).
+
 ### API
 
+- `GET` and `PUT /plugin/:id/panel`, `POST /plugin/:id/check`. `GET /plugin` reports `builtIn`, `description`, `applicationId`, `statusTone` and `statusText`.
 - `POST /pairing`, `GET` and `DELETE /pairing/:id`, `POST /pairing/redeem`, `PUT /current/client`, `GET /automation/upcoming`, `GET` and `POST /setup`, `GET` and `PUT /admin/public-url`.
 - Capabilities report `pairing` and `upcoming`.
 
 ### Fixed
 
+- The private address of a plugin is masked in the server log.
+- Messages from a plugin no longer wait while another plugin is turned on or off.
 - "Cancel elevation" ended nothing and extended administrator access to the policy maximum. It now ends the access at once.
 
 ## 2.0.8 — 2026-12-24

@@ -66,6 +66,46 @@ export interface IPlugin {
     license?: string;
     capabilities: Array<'webhooker' | 'displayer' | 'configurer' | 'messenger' | 'storager'>;
     createdAt: string;
+    description?: string;
+    /** Part of Monita: always there, off until turned on. */
+    builtIn: boolean;
+    applicationId: number;
+    statusTone?: PluginTone;
+    statusText?: string;
+}
+
+export type PluginTone = 'ok' | 'problem' | 'waiting';
+
+export interface IPluginField {
+    key: string;
+    label: string;
+    help?: string;
+    type: 'text' | 'secret' | 'number' | 'switch' | 'select' | 'lines' | 'rows';
+    placeholder?: string;
+    min?: number;
+    max?: number;
+    options?: {value: string; label: string}[];
+    fields?: IPluginField[];
+    addLabel?: string;
+}
+
+export type PluginValue = string | number | boolean | null | PluginValue[] | IPluginValues;
+
+export interface IPluginValues {
+    [key: string]: PluginValue;
+}
+
+export interface IPluginPanel {
+    steps: string[];
+    webhookPath?: string;
+    canCheck: boolean;
+    fields: IPluginField[];
+    values: IPluginValues;
+    status: {
+        tone: PluginTone;
+        text: string;
+        items: {tone: PluginTone; title: string; detail?: string}[];
+    };
 }
 
 export interface IMessage {

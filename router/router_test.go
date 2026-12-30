@@ -546,3 +546,8 @@ func TestCleanupOrphanAttachments(t *testing.T) {
 	missingDir := filepath.Join(directory, "not-created")
 	assert.NoError(t, cleanupOrphanAttachments(db.GormDatabase, missingDir))
 }
+
+func TestSanitizeRequestPathMasksPluginToken(t *testing.T) {
+	assert.Equal(t, "/plugin/5/custom/[masked]/events", sanitizeRequestPath("/plugin/5/custom/PSecret/events", ""))
+	assert.Equal(t, "/plugin/5/config", sanitizeRequestPath("/plugin/5/config", ""))
+}

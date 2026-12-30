@@ -15,15 +15,18 @@ import Container from '../common/Container';
 import {IPlugin} from '../types';
 import LoadingSpinner from '../common/LoadingSpinner';
 import {useStores} from '../stores';
+import {observer} from 'mobx-react-lite';
+import BuiltInPlugin from './BuiltInPlugin';
 
-const PluginDetailView = () => {
+const PluginDetailView = observer(() => {
     const {id} = useParams<{id: string}>();
     const pluginID = parseInt(id as string, 10);
     const {pluginStore} = useStores();
     const [currentConfig, setCurrentConfig] = React.useState<string>();
     const [displayText, setDisplayText] = React.useState<string>();
 
-    const pluginInfo = pluginStore.getByIDOrUndefined(pluginID);
+    const getPlugin = () => pluginStore.getByIDOrUndefined(pluginID);
+    const pluginInfo = getPlugin();
 
     const refreshFeatures = async () => {
         await pluginStore.refreshIfMissing(pluginID);
@@ -33,13 +36,13 @@ const PluginDetailView = () => {
     React.useEffect(() => void refreshFeatures(), [pluginID]);
 
     const refreshConfigurer = async () => {
-        if (pluginInfo?.capabilities.indexOf('configurer') !== -1) {
+        if (getPlugin()?.capabilities.includes('configurer')) {
             setCurrentConfig(await pluginStore.requestConfig(pluginID));
         }
     };
 
     const refreshDisplayer = async () => {
-        if (pluginInfo?.capabilities.indexOf('displayer') !== -1) {
+        if (getPlugin()?.capabilities.includes('displayer')) {
             setDisplayText(await pluginStore.requestDisplay(pluginID));
         }
     };
@@ -52,6 +55,26 @@ const PluginDetailView = () => {
         await pluginStore.changeConfig(pluginID, newConfig);
         await refreshFeatures();
     };
+
+    if (pluginInfo.builtIn) {
+        return (
+            <BuiltInPlugin
+                key={pluginID}
+                plugin={pluginInfo}
+                advanced={
+                    <>
+                        <ConfigurerPanel
+                            pluginInfo={pluginInfo}
+                            initialConfig={currentConfig ?? 'Loading...'}
+                            save={handleSaveConfig}
+                        />
+                        <PluginInfo pluginInfo={pluginInfo} />
+                    </>
+                }
+                refreshAdvanced={refreshConfigurer}
+            />
+        );
+    }
 
     return (
         <DefaultPage title={pluginInfo.name} maxWidth={1000}>
@@ -85,7 +108,7 @@ const PluginDetailView = () => {
             ) : null}
         </DefaultPage>
     );
-};
+});
 
 interface IPanelWrapperProps {
     name: string;

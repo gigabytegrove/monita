@@ -81,3 +81,13 @@ func (d *GormDatabase) UpdatePluginConf(p *model.PluginConf) error {
 func (d *GormDatabase) DeletePluginConfByID(id uint) error {
 	return d.DB.Where("id = ?", id).Delete(&model.PluginConf{}).Error
 }
+
+// UpdatePluginStorage saves only the storage of a plugin.
+func (d *GormDatabase) UpdatePluginStorage(id uint, storage []byte) error {
+	return d.DB.Model(&model.PluginConf{}).Where("id = ?", id).Update("storage", storage).Error
+}
+
+// UpdatePluginConfig saves only the configuration of a plugin.
+func (d *GormDatabase) UpdatePluginConfig(id uint, config []byte) error {
+	return d.DB.Model(&model.PluginConf{}).Where("id = ?", id).Update("config", config).Error
+}

@@ -14,6 +14,7 @@ import {
 import CalendarMonth from '@mui/icons-material/CalendarMonth';
 import Code from '@mui/icons-material/Code';
 import Computer from '@mui/icons-material/Computer';
+import ExtensionOutlined from '@mui/icons-material/ExtensionOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import MailOutline from '@mui/icons-material/EmailOutlined';
 import PhoneAndroid from '@mui/icons-material/PhoneAndroid';
@@ -41,6 +42,7 @@ const sourceIcons: Record<SourceKind, React.ElementType> = {
     calendar: CalendarMonth,
     rss: RssFeed,
     email: MailOutline,
+    plugin: ExtensionOutlined,
 };
 
 const clientApps = {
@@ -207,7 +209,7 @@ const Connections = observer(() => {
                                     `${source.channel} won’t hear from it until this is fixed.`}
                             </Typography>
                         </Box>
-                        <Button component={Link} to="/integrations" variant="contained">
+                        <Button component={Link} to={source.page} variant="contained">
                             Fix it
                         </Button>
                     </Stack>

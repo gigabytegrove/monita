@@ -188,4 +188,55 @@ describe('plugin', () => {
             });
         });
     });
+
+    describe('included plugins', () => {
+        const card = (key: string) => `.included-plugin[data-plugin="${key}"]`;
+        it('are listed and turned off', async () => {
+            await openManaged(page, '#navigate-plugins');
+            await waitForCount(page, '.included-plugin', 6);
+            expect(await innerText(page, `${card('uptime')} .included-status`)).toBe('Off');
+        });
+        it('explains a mistake in the settings', async () => {
+            await page.click(`${card('uptime')} a`);
+            await waitForExists(page, selector.heading(), 'Uptime');
+            await page.waitForSelector('#plugin-form');
+            await page.locator('::-p-text(Add a check)').click();
+            await page.type('.plugin-row input[name=name]', 'This server');
+            await page.type('.plugin-row input[name=address]', 'localhost');
+            await page.click('#save-and-turn-on');
+            await waitForExists(
+                page,
+                '#plugin-form [role=alert]',
+                'localhost needs https:// in front, or a port at the end like example.com:22'
+            );
+        });
+        it('saves, turns on and shows what it found', async () => {
+            await page.type(
+                '.plugin-row input[name=address]',
+                ':' + (new URL(monita.url).port || '80')
+            );
+            await page.click('#save-and-turn-on');
+            await waitForExists(page, '#plugin-status h2', '1 of 1 answering');
+        });
+        it('adds its channel to the navigation', async () => {
+            await page.waitForFunction(() =>
+                [...document.querySelectorAll('#message-navigation a')].some(
+                    (link) => (link as HTMLElement).innerText.trim() === 'Uptime'
+                )
+            );
+        });
+        it('receives events at its private address', async () => {
+            await openManaged(page, '#navigate-plugins');
+            await page.waitForSelector(card('repodepot'));
+            await page.click(`${card('repodepot')} a`);
+            await waitForExists(page, selector.heading(), 'Repo Depot');
+            await page.waitForSelector('#save-and-turn-on');
+            await page.click('#save-and-turn-on');
+            await waitForExists(page, '#plugin-status h2', 'Waiting for the first event');
+            await page.click('#plugin-address .toggle-visibility');
+            const address = await innerText(page, '#plugin-address div p');
+            await axios.post(address, {title: 'nas went offline', event: 'warning'});
+            await waitForExists(page, '#plugin-status li p', 'nas went offline');
+        });
+    });
 });

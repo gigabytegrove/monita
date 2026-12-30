@@ -2,6 +2,7 @@ import React from 'react';
 import {Link} from 'react-router';
 import {
     Alert,
+    Box,
     Button,
     Chip,
     Dialog,
@@ -27,6 +28,7 @@ import UploadFile from '@mui/icons-material/UploadFile';
 import Add from '@mui/icons-material/Add';
 import Delete from '@mui/icons-material/Delete';
 import Download from '@mui/icons-material/Download';
+import Bubble from '../common/Bubble';
 import DefaultPage from '../common/DefaultPage';
 import SurfaceCard from '../common/SurfaceCard';
 import CopyableSecret from '../common/CopyableSecret';
@@ -36,6 +38,7 @@ import {formatDate} from '../common/TimeAgoFormatter';
 import {observer} from 'mobx-react-lite';
 import {IPlugin, IPluginCatalogEntry} from '../types';
 import {useStores} from '../stores';
+import {pluginIcon} from './pluginIcon';
 
 const Plugins = observer(() => {
     const {pluginStore, currentUser} = useStores();
@@ -59,7 +62,8 @@ const Plugins = observer(() => {
         }
     }, [currentUser.user.admin, pluginStore]);
 
-    const plugins = pluginStore.getItems();
+    const included = pluginStore.getItems().filter((plugin) => plugin.builtIn);
+    const plugins = pluginStore.getItems().filter((plugin) => !plugin.builtIn);
     const normalizedQuery = query.trim().toLowerCase();
     const filteredPlugins = plugins.filter((plugin) => {
         if (filter === 'enabled' && !plugin.enabled) return false;
@@ -76,7 +80,7 @@ const Plugins = observer(() => {
     return (
         <DefaultPage
             title="Plugins"
-            description="Install, enable, and configure server-side Monita plugins."
+            description="Turn on what you need. Each plugin sends to its own channel."
             rightControl={
                 currentUser.user.admin ? (
                     <Button
@@ -87,6 +91,34 @@ const Plugins = observer(() => {
                     </Button>
                 ) : undefined
             }>
+            {included.length > 0 && (
+                <Box component="section" id="included-plugins">
+                    <Typography variant="h6" component="h2">
+                        Included with Monita
+                    </Typography>
+                    <Typography color="textSecondary" sx={{mb: 1.75}}>
+                        Updated together with Monita, and off until you turn them on.
+                    </Typography>
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gap: 1.75,
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))',
+                        }}>
+                        {included.map((plugin) => (
+                            <IncludedPlugin
+                                key={plugin.id}
+                                plugin={plugin}
+                                fToggle={() =>
+                                    void pluginStore
+                                        .changeEnabledState(plugin.id, !plugin.enabled)
+                                        .catch(() => pluginStore.refresh())
+                                }
+                            />
+                        ))}
+                    </Box>
+                </Box>
+            )}
             {currentUser.user.admin && catalog.length > 0 && (
                 <SurfaceCard
                     title="Plugin Catalog"
@@ -163,7 +195,9 @@ const Plugins = observer(() => {
 
                 {filteredPlugins.length === 0 && (
                     <Typography color="textSecondary" sx={{py: 3, textAlign: 'center'}}>
-                        No plugins match this search or filter.
+                        {plugins.length === 0
+                            ? 'You have not installed any plugins of your own.'
+                            : 'No plugins match this search or filter.'}
                     </Typography>
                 )}
 
@@ -211,6 +245,51 @@ const Plugins = observer(() => {
                 />
             )}
         </DefaultPage>
+    );
+});
+
+const IncludedPlugin = observer(({plugin, fToggle}: {plugin: IPlugin; fToggle: VoidFunction}) => {
+    const Icon = pluginIcon(plugin);
+    return (
+        <Bubble
+            className="included-plugin"
+            data-plugin={plugin.modulePath.split('/').pop()}
+            tone={plugin.enabled && plugin.statusTone === 'problem' ? 'warning' : 'plain'}
+            sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
+            <Stack direction="row" spacing={1.25} sx={{alignItems: 'center'}}>
+                <Icon color="primary" />
+                <Typography variant="h6" component="h3" sx={{flex: 1, lineHeight: 1.25}}>
+                    {plugin.name}
+                </Typography>
+                <Switch
+                    checked={plugin.enabled}
+                    onChange={fToggle}
+                    slotProps={{input: {'aria-label': `Turn on ${plugin.name}`}}}
+                />
+            </Stack>
+            <Typography sx={{flex: 1}}>{plugin.description}</Typography>
+            <Stack
+                direction="row"
+                spacing={1}
+                sx={{alignItems: 'center', justifyContent: 'space-between'}}>
+                <Typography
+                    className="included-status"
+                    variant="body2"
+                    sx={{
+                        fontWeight: 650,
+                        color: plugin.enabled ? 'text.primary' : 'text.secondary',
+                    }}>
+                    {plugin.enabled ? plugin.statusText : 'Off'}
+                </Typography>
+                <Button
+                    component={Link}
+                    to={`/plugins/${plugin.id}`}
+                    aria-label={`Set up ${plugin.name}`}
+                    sx={{flexShrink: 0}}>
+                    Set up
+                </Button>
+            </Stack>
+        </Bubble>
     );
 });
 

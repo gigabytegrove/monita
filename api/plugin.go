@@ -13,18 +13,19 @@ import (
 	"time"
 
 	"github.com/gigabytegrove/monita/auth"
+	"github.com/gigabytegrove/monita/location"
 	"github.com/gigabytegrove/monita/model"
 	"github.com/gigabytegrove/monita/plugin"
 	"github.com/gigabytegrove/monita/plugin/compat"
 	"github.com/gin-gonic/gin"
-	"github.com/gigabytegrove/monita/location"
 	"gopkg.in/yaml.v3"
 )
 
 // The PluginDatabase interface for encapsulating database access.
 type PluginDatabase interface {
+	GetUserByID(id uint) (*model.User, error)
 	GetPluginConfByUser(userid uint) ([]*model.PluginConf, error)
-	UpdatePluginConf(p *model.PluginConf) error
+	UpdatePluginConfig(id uint, config []byte) error
 	GetPluginConfByID(id uint) (*model.PluginConf, error)
 }
 
@@ -221,7 +222,10 @@ func (c *PluginAPI) UninstallPlugin(ctx *gin.Context) {
 			ctx.AbortWithStatus(404)
 			return
 		}
-		if !successOrAbort(ctx, 500, c.Manager.UninstallPlugin(conf.ModulePath)) {
+		if err := c.Manager.UninstallPlugin(conf.ModulePath); err == plugin.ErrBuiltIn {
+			ctx.AbortWithError(400, err)
+			return
+		} else if !successOrAbort(ctx, 500, err) {
 			return
 		}
 		ctx.Status(http.StatusNoContent)
@@ -300,17 +304,30 @@ func (c *PluginAPI) GetPlugins(ctx *gin.Context) {
 	for _, conf := range plugins {
 		if inst, err := c.Manager.Instance(conf.ID); err == nil {
 			info := c.Manager.PluginInfo(conf.ModulePath)
+			builtIn, isBuiltIn := c.Manager.BuiltIn(conf.ModulePath)
+			if isBuiltIn && builtIn.AdminOnly() && !conf.Enabled && !c.isAdmin(userID) {
+				continue
+			}
+			var status compat.Status
+			if live, ok := inst.(compat.BuiltInInstance); ok {
+				status = live.Status()
+			}
 			result = append(result, model.PluginConfExternal{
-				ID:           conf.ID,
-				CreatedAt:    conf.CreatedAt,
-				Name:         info.String(),
-				Token:        conf.Token,
-				ModulePath:   conf.ModulePath,
-				Author:       info.Author,
-				Website:      info.Website,
-				License:      info.License,
-				Enabled:      conf.Enabled,
-				Capabilities: inst.Supports().Strings(),
+				ID:            conf.ID,
+				CreatedAt:     conf.CreatedAt,
+				Name:          info.String(),
+				Token:         conf.Token,
+				ModulePath:    conf.ModulePath,
+				Author:        info.Author,
+				Website:       info.Website,
+				License:       info.License,
+				Enabled:       conf.Enabled,
+				Capabilities:  inst.Supports().Strings(),
+				Description:   info.Description,
+				BuiltIn:       isBuiltIn,
+				ApplicationID: conf.ApplicationID,
+				StatusTone:    status.Tone,
+				StatusText:    status.Text,
 			})
 		}
 	}
@@ -369,6 +386,8 @@ func (c *PluginAPI) EnablePlugin(ctx *gin.Context) {
 		}
 		if err := c.Manager.SetPluginEnabled(id, true); err == plugin.ErrAlreadyEnabledOrDisabled {
 			ctx.AbortWithError(400, err)
+		} else if err == plugin.ErrAdminOnly {
+			ctx.AbortWithError(403, err)
 		} else if err != nil {
 			ctx.AbortWithError(500, err)
 		}
@@ -629,8 +648,7 @@ func (c *PluginAPI) UpdateConfig(ctx *gin.Context) {
 			ctx.AbortWithError(400, err)
 			return
 		}
-		conf.Config = newconfBytes
-		successOrAbort(ctx, 500, c.DB.UpdatePluginConf(conf))
+		successOrAbort(ctx, 500, c.DB.UpdatePluginConfig(conf.ID, newconfBytes))
 	})
 }
 

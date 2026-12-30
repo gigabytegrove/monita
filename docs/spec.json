@@ -1766,6 +1766,71 @@
         }
       }
     },
+    "/plugin/{id}/check": {
+      "post": {
+        "security": [
+          {
+            "clientTokenAuthorizationHeader": []
+          },
+          {
+            "clientTokenHeader": []
+          },
+          {
+            "clientTokenQuery": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "plugin"
+        ],
+        "summary": "Make a built-in plugin check right away.",
+        "operationId": "checkPlugin",
+        "parameters": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "description": "the plugin id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
     "/plugin/{id}/config": {
       "get": {
         "security": [
@@ -2116,6 +2181,155 @@
           },
           "500": {
             "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/plugin/{id}/panel": {
+      "get": {
+        "security": [
+          {
+            "clientTokenAuthorizationHeader": []
+          },
+          {
+            "clientTokenHeader": []
+          },
+          {
+            "clientTokenQuery": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "plugin"
+        ],
+        "summary": "Get the settings and status of a built-in plugin.",
+        "operationId": "getPluginPanel",
+        "parameters": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "description": "the plugin id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "schema": {
+              "type": "object"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "clientTokenAuthorizationHeader": []
+          },
+          {
+            "clientTokenHeader": []
+          },
+          {
+            "clientTokenQuery": []
+          },
+          {
+            "basicAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "plugin"
+        ],
+        "summary": "Save the settings of a built-in plugin.",
+        "operationId": "updatePluginPanel",
+        "parameters": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "description": "the plugin id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "the settings, by key",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "schema": {
+              "type": "object"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "schema": {
               "$ref": "#/definitions/Error"
             }
@@ -2729,6 +2943,13 @@
         "createdAt"
       ],
       "properties": {
+        "appVersion": {
+          "description": "The app version reported by the client.",
+          "type": "string",
+          "x-go-name": "AppVersion",
+          "readOnly": true,
+          "example": "3.0.0"
+        },
         "createdAt": {
           "description": "The date the client was created.",
           "type": "string",
@@ -2766,6 +2987,13 @@
           "x-go-name": "ID",
           "readOnly": true,
           "example": 5
+        },
+        "kind": {
+          "description": "The kind of Monita app using this client, when it identified itself.",
+          "type": "string",
+          "x-go-name": "Kind",
+          "readOnly": true,
+          "example": "android"
         },
         "lastUsed": {
           "description": "The last time the client token was used.",
@@ -3563,12 +3791,25 @@
         "capabilities"
       ],
       "properties": {
+        "applicationId": {
+          "description": "The channel the plugin sends to. 0 until it is turned on for the first time.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApplicationID",
+          "readOnly": true
+        },
         "author": {
           "description": "The author of the plugin.",
           "type": "string",
           "x-go-name": "Author",
           "readOnly": true,
           "example": "jmattheis"
+        },
+        "builtIn": {
+          "description": "Whether the plugin is part of Monita. It cannot be uninstalled then.",
+          "type": "boolean",
+          "x-go-name": "BuiltIn",
+          "readOnly": true
         },
         "capabilities": {
           "description": "Capabilities the plugin provides",
@@ -3589,6 +3830,12 @@
           "x-go-name": "CreatedAt",
           "readOnly": true,
           "example": "2019-01-01T00:00:00Z"
+        },
+        "description": {
+          "description": "What the plugin does, in one sentence.",
+          "type": "string",
+          "x-go-name": "Description",
+          "readOnly": true
         },
         "enabled": {
           "description": "Whether the plugin instance is enabled.",
@@ -3624,6 +3871,20 @@
           "x-go-name": "Name",
           "readOnly": true,
           "example": "RSS poller"
+        },
+        "statusText": {
+          "description": "How a built-in plugin is doing, in words.",
+          "type": "string",
+          "x-go-name": "StatusText",
+          "readOnly": true,
+          "example": "6 of 6 answering"
+        },
+        "statusTone": {
+          "description": "How a built-in plugin is doing: ok, problem or waiting.",
+          "type": "string",
+          "x-go-name": "StatusTone",
+          "readOnly": true,
+          "example": "ok"
         },
         "token": {
           "description": "The user name. For login.",

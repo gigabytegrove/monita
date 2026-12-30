@@ -189,6 +189,7 @@ New installs and current documentation use Monita-native names and identifiers w
 ## Documentation
 
 - [Deployment](docs/DEPLOYMENT.md)
+- [Plugins](docs/PLUGINS.md)
 - [Home Assistant](docs/HOME_ASSISTANT_NATIVE_PAIRING.md)
 - [Security](SECURITY.md)
 - [Security overview](docs/SECURITY_ROADMAP.md)

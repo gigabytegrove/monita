@@ -3,7 +3,7 @@ import {action} from 'mobx';
 import {BaseStore} from '../common/BaseStore';
 import * as config from '../config';
 import {SnackReporter} from '../snack/SnackManager';
-import {IPlugin, IPluginCatalogEntry} from '../types';
+import {IPlugin, IPluginCatalogEntry, IPluginPanel, IPluginValues} from '../types';
 
 export interface IPluginInstallResult {
     name: string;
@@ -13,6 +13,8 @@ export interface IPluginInstallResult {
 
 export class PluginStore extends BaseStore<IPlugin> {
     public onDelete: () => void = () => {};
+    /** A plugin gets its channel when it is turned on. */
+    public onEnabled: () => Promise<void> = async () => {};
 
     public constructor(private readonly snack: SnackReporter) {
         super();
@@ -23,6 +25,24 @@ export class PluginStore extends BaseStore<IPlugin> {
 
     public requestDisplay = (id: number): Promise<string> =>
         axios.get(`${config.get('url')}plugin/${id}/display`).then((response) => response.data);
+
+    public requestPanel = (id: number): Promise<IPluginPanel> =>
+        axios
+            .get<IPluginPanel>(`${config.get('url')}plugin/${id}/panel`)
+            .then((response) => response.data);
+
+    public savePanel = async (id: number, values: IPluginValues): Promise<IPluginPanel> => {
+        const response = await axios.put<IPluginPanel>(
+            `${config.get('url')}plugin/${id}/panel`,
+            values
+        );
+        this.snack('Settings saved');
+        return response.data;
+    };
+
+    public checkNow = async (id: number): Promise<void> => {
+        await axios.post(`${config.get('url')}plugin/${id}/check`);
+    };
 
     protected requestItems = (): Promise<IPlugin[]> =>
         axios.get<IPlugin[]>(`${config.get('url')}plugin`).then((response) => response.data);
@@ -117,6 +137,6 @@ export class PluginStore extends BaseStore<IPlugin> {
     public changeEnabledState = async (id: number, enabled: boolean): Promise<void> => {
         await axios.post(`${config.get('url')}plugin/${id}/${enabled ? 'enable' : 'disable'}`);
         this.snack(`Plugin ${enabled ? 'enabled' : 'disabled'}`);
-        await this.refresh();
+        await Promise.all([this.refresh(), enabled ? this.onEnabled() : undefined]);
     };
 }

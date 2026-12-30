@@ -6,6 +6,7 @@ import {
     ICalendarMonitor,
     IEmailGateway,
     IHomeAssistantIntegration,
+    IPlugin,
     IMQTTIntegration,
     IRSSMonitor,
     ISMTPRoute,
@@ -14,7 +15,7 @@ import {
 } from '../types';
 
 export type SourceKind =
-    'home-assistant' | 'webhook' | 'mqtt' | 'syslog' | 'calendar' | 'rss' | 'email';
+    'home-assistant' | 'webhook' | 'mqtt' | 'syslog' | 'calendar' | 'rss' | 'email' | 'plugin';
 
 export interface Source {
     key: string;
@@ -26,6 +27,8 @@ export interface Source {
     status: string;
     lastHeard?: string;
     problem?: string;
+    /** Where to set it up. */
+    page: string;
 }
 
 export interface ApiApp {
@@ -71,17 +74,21 @@ export const loadSources = async (apps: IApplication[]): Promise<Source[]> => {
         name: item.name,
         channelId,
         channel: channel(channelId),
+        page: '/integrations',
     });
-    const [ha, webhooks, mqtt, syslog, calendars, rss, smtp, gateways] = await Promise.all([
-        get<IHomeAssistantIntegration>('integration/home-assistant'),
-        get<IWebhookRoute>('integration/webhook'),
-        get<IMQTTIntegration>('integration/mqtt'),
-        get<ISyslogRoute>('connector/syslog'),
-        get<ICalendarMonitor>('connector/calendar'),
-        get<IRSSMonitor>('connector/rss'),
-        get<ISMTPRoute>('connector/smtp'),
-        get<IEmailGateway>('connector/email'),
-    ]);
+    const [ha, webhooks, mqtt, syslog, calendars, rss, smtp, gateways, plugins] = await Promise.all(
+        [
+            get<IHomeAssistantIntegration>('integration/home-assistant'),
+            get<IWebhookRoute>('integration/webhook'),
+            get<IMQTTIntegration>('integration/mqtt'),
+            get<ISyslogRoute>('connector/syslog'),
+            get<ICalendarMonitor>('connector/calendar'),
+            get<IRSSMonitor>('connector/rss'),
+            get<ISMTPRoute>('connector/smtp'),
+            get<IEmailGateway>('connector/email'),
+            get<IPlugin>('plugin'),
+        ]
+    );
     const sources: Source[] = [
         ...ha.map((item) => ({
             ...base('home-assistant', item, item.applicationId),
@@ -126,6 +133,15 @@ export const loadSources = async (apps: IApplication[]): Promise<Source[]> => {
             ...health(item, 'Sends email'),
             lastHeard: item.lastSentAt,
         })),
+        // What a plugin watches can have a problem while the plugin itself works fine.
+        ...plugins
+            .filter((item) => item.builtIn && item.enabled)
+            .map((item) => ({
+                ...base('plugin', item, item.applicationId),
+                state: 'ok' as const,
+                status: item.statusText || 'On',
+                page: `/plugins/${item.id}`,
+            })),
     ];
     const order = {problem: 0, ok: 1, off: 2};
     return sources.sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name));

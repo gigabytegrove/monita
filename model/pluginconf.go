@@ -75,4 +75,26 @@ type PluginConfExternal struct {
 	// example: ["webhook","display"]
 	// required: true
 	Capabilities []string `json:"capabilities"`
+	// What the plugin does, in one sentence.
+	//
+	// read only: true
+	Description string `json:"description,omitempty"`
+	// Whether the plugin is part of Monita. It cannot be uninstalled then.
+	//
+	// read only: true
+	BuiltIn bool `json:"builtIn"`
+	// The channel the plugin sends to. 0 until it is turned on for the first time.
+	//
+	// read only: true
+	ApplicationID uint `json:"applicationId"`
+	// How a built-in plugin is doing: ok, problem or waiting.
+	//
+	// read only: true
+	// example: ok
+	StatusTone string `json:"statusTone,omitempty"`
+	// How a built-in plugin is doing, in words.
+	//
+	// read only: true
+	// example: 6 of 6 answering
+	StatusText string `json:"statusText,omitempty"`
 }

@@ -62,13 +62,16 @@ const ConnectDialog = ({admin, initial = 'phone', onClose}: Props) => {
                     <Stack spacing={2} sx={{alignItems: 'flex-start'}}>
                         <Typography sx={{fontSize: '1.05rem', maxWidth: 560}}>
                             {admin
-                                ? 'Webhooks, MQTT, syslog, calendars, feeds and email each feed a channel you choose. Your own software can also use the API with its own key.'
+                                ? 'Webhooks, MQTT, syslog, calendars, feeds and email each feed a channel you choose. Plugins watch websites, containers, weather and more. Your own software can also use the API with its own key.'
                                 : 'Webhooks, MQTT, feeds and API keys are set up by an administrator of this server.'}
                         </Typography>
                         {admin && (
                             <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap'}}>
                                 <Button component={Link} to="/integrations" variant="contained">
                                     Set up a service
+                                </Button>
+                                <Button component={Link} to="/plugins" variant="outlined">
+                                    Turn on a plugin
                                 </Button>
                                 <Button component={Link} to="/system" variant="outlined">
                                     Create an API key

@@ -40,6 +40,7 @@ const initStores = (): StoreMapping => {
     const groupStore = new GroupStore(snackManager.snack);
     const auditStore = new AuditStore();
     appStore.onDelete = () => messagesStore.clearAll();
+    pluginStore.onEnabled = () => appStore.refresh();
 
     return {
         appStore,

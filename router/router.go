@@ -22,13 +22,14 @@ import (
 	"github.com/gigabytegrove/monita/database"
 	"github.com/gigabytegrove/monita/docs"
 	gerror "github.com/gigabytegrove/monita/error"
+	"github.com/gigabytegrove/monita/location"
 	"github.com/gigabytegrove/monita/model"
 	"github.com/gigabytegrove/monita/operations"
 	"github.com/gigabytegrove/monita/plugin"
+	"github.com/gigabytegrove/monita/plugin/builtin"
 	"github.com/gigabytegrove/monita/security"
 	"github.com/gigabytegrove/monita/ui"
 	"github.com/gin-gonic/gin"
-	"github.com/gigabytegrove/monita/location"
 	"github.com/rs/zerolog/log"
 )
 
@@ -212,7 +213,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 		log.Error().Err(err).Msg("Could not prepare first-run setup")
 	}
 
-	pluginManager, err := plugin.NewManager(db, conf.PluginsDir, g.Group("/plugin/:id/custom/"), streamHandler)
+	pluginManager, err := plugin.NewManager(db, conf.PluginsDir, g.Group("/plugin/:id/custom/"), streamHandler, builtin.All()...)
 	if err != nil {
 		panic(err)
 	}
@@ -289,6 +290,9 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 			pluginRoute.GET("/:id/config", pluginHandler.GetConfig)
 			pluginRoute.POST("/:id/config", pluginHandler.UpdateConfig)
 			pluginRoute.GET("/:id/display", pluginHandler.GetDisplay)
+			pluginRoute.GET("/:id/panel", pluginHandler.GetPanel)
+			pluginRoute.PUT("/:id/panel", pluginHandler.UpdatePanel)
+			pluginRoute.POST("/:id/check", pluginHandler.CheckNow)
 			pluginRoute.POST("/:id/enable", pluginHandler.EnablePlugin)
 			pluginRoute.POST("/:id/disable", pluginHandler.DisablePlugin)
 		}
@@ -813,6 +817,11 @@ func shouldAuditMutation(path string) bool {
 func sanitizeRequestPath(path, rawQuery string) string {
 	if strings.HasPrefix(path, "/integrations/webhook/") {
 		path = "/integrations/webhook/[masked]"
+	}
+	// /plugin/:id/custom/:token/... The token lets anyone send as the plugin.
+	if parts := strings.Split(path, "/"); len(parts) > 4 && parts[1] == "plugin" && parts[3] == "custom" {
+		parts[4] = "[masked]"
+		path = strings.Join(parts, "/")
 	}
 	if rawQuery == "" {
 		return path

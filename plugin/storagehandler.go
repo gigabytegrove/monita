@@ -6,12 +6,9 @@ type dbStorageHandler struct {
 }
 
 func (c dbStorageHandler) Save(b []byte) error {
-	conf, err := c.db.GetPluginConfByID(c.pluginID)
-	if err != nil {
-		return err
-	}
-	conf.Storage = b
-	return c.db.UpdatePluginConf(conf)
+	// Only this column is written. A plugin can save at any moment, and must not
+	// undo a settings change or bring back the enabled state from before.
+	return c.db.UpdatePluginStorage(c.pluginID, b)
 }
 
 func (c dbStorageHandler) Load() ([]byte, error) {
