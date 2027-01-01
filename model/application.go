@@ -23,7 +23,8 @@ type Application struct {
 	//
 	// read only: true
 	// example: AWH0wZ5r0Mbac.r
-	Token string `gorm:"type:varchar(180);uniqueIndex:uix_applications_token" json:"token,omitempty"`
+	Token          string `gorm:"type:varchar(180);uniqueIndex:uix_applications_token" json:"token,omitempty"`
+	TokenEncrypted string `gorm:"type:text" json:"-"`
 	// The canonical owner user id used by Monita while memberships grant access to additional users.
 	//
 	// read only: true

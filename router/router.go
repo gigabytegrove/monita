@@ -22,13 +22,13 @@ import (
 	"github.com/gigabytegrove/monita/database"
 	"github.com/gigabytegrove/monita/docs"
 	gerror "github.com/gigabytegrove/monita/error"
+	"github.com/gigabytegrove/monita/location"
 	"github.com/gigabytegrove/monita/model"
 	"github.com/gigabytegrove/monita/operations"
 	"github.com/gigabytegrove/monita/plugin"
 	"github.com/gigabytegrove/monita/security"
 	"github.com/gigabytegrove/monita/ui"
 	"github.com/gin-gonic/gin"
-	"github.com/gigabytegrove/monita/location"
 	"github.com/rs/zerolog/log"
 )
 
@@ -161,6 +161,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 		NotifyDeleted: streamHandler.NotifyDeletedClient,
 	}
 	applicationHandler := api.ApplicationAPI{
+		Secrets:  db.Secrets,
 		DB:       db,
 		ImageDir: conf.UploadedImagesDir,
 		OnDelete: func(uint) { automationEngine.ReloadIntegrations() },
@@ -403,6 +404,8 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 		clientAuth.GET("/api/mu/v1/capabilities", monitaCapabilitiesHandler.Get)
 		clientAuth.GET("/api/mu/v1/events", streamHandler.HandleMonitaEvents)
 		clientAuth.POST("/application/:id/typing", monitaPresenceHandler.SetTyping)
+		clientAuth.GET("/application/:id/token", applicationHandler.GetChannelToken)
+		clientAuth.PUT("/application/:id/token", applicationHandler.ImportChannelToken)
 		clientAuth.GET("/stream", streamHandler.Handle)
 		clientAuth.GET("current/user", userHandler.GetCurrentUser)
 		clientAuth.GET("/current/user/mfa/status", mfaHandler.Status)

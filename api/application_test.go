@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/gigabytegrove/monita/security"
 	"io"
 	"mime/multipart"
 	"net/http/httptest"
@@ -44,7 +45,8 @@ func (s *ApplicationSuite) BeforeTest(suiteName, testName string) {
 	tmpDir := test.NewTmpDir("monita_applicationsuite")
 	s.imageDir = &tmpDir
 	withURL(s.ctx, "http", "example.com")
-	s.a = &ApplicationAPI{DB: s.db, ImageDir: s.imageDir.Path() + "/"}
+	s.a = &ApplicationAPI{
+		Secrets: security.NewTestSecretStore(), DB: s.db, ImageDir: s.imageDir.Path() + "/"}
 }
 
 func (s *ApplicationSuite) AfterTest(suiteName, testName string) {
@@ -72,6 +74,7 @@ func (s *ApplicationSuite) Test_CreateApplication_mapAllParameters() {
 	assert.Equal(s.T(), 200, s.recorder.Code)
 	if app, err := s.db.GetApplicationByID(1); assert.NoError(s.T(), err) {
 		expected.Token = app.Token
+		verifyCreatedChannelToken(s.T(), expected, app)
 		assert.Equal(s.T(), expected, app)
 	}
 }
@@ -322,6 +325,7 @@ func (s *ApplicationSuite) Test_CreateApplication_withExistingToken() {
 	assert.Equal(s.T(), 200, s.recorder.Code)
 	if app, err := s.db.GetApplicationByID(2); assert.NoError(s.T(), err) {
 		expected.Token = app.Token
+		verifyCreatedChannelToken(s.T(), expected, app)
 		assert.Equal(s.T(), expected, app)
 	}
 }
@@ -833,4 +837,31 @@ func fakeImage(t *testing.T, path string) {
 	// Write data to dst
 	err = os.WriteFile(path, data, 0o644)
 	assert.Nil(t, err)
+}
+
+func verifyCreatedChannelToken(
+	t *testing.T,
+	expected, actual *model.Application,
+) {
+	t.Helper()
+
+	if actual.TokenEncrypted == "" {
+		t.Fatal("created channel token was not encrypted")
+	}
+
+	if !strings.HasPrefix(actual.TokenEncrypted, "enc:v1:") {
+		t.Fatal("created channel token has invalid encryption format")
+	}
+
+	store := security.NewTestSecretStore()
+	recovered, err := store.Decrypt(actual.TokenEncrypted)
+	if err != nil {
+		t.Fatal("created channel token could not be decrypted")
+	}
+
+	if !channelTokenMatches(actual.Token, recovered) {
+		t.Fatal("recovered credential does not match channel")
+	}
+
+	expected.TokenEncrypted = actual.TokenEncrypted
 }

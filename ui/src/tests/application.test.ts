@@ -18,6 +18,8 @@ afterAll(async () => await monita.close());
 const $dialog = selector.form('#app-dialog');
 const $tokenDialog = selector.form('#token-dialog');
 
+const createdChannelTokens = new Map<string, string>();
+
 const card = (id: number) => `.channel-card[data-channel-id="${id}"]`;
 
 const waitForChannel =
@@ -64,6 +66,7 @@ const createChannel =
         await page.waitForSelector($tokenDialog.p('.token'));
         const token = await innerText(page, $tokenDialog.p('.token'));
         expect(token.startsWith('gtfya.')).toBeTruthy();
+        createdChannelTokens.set(name, token);
         await page.click($tokenDialog.button('.finish'));
         await waitToDisappear(page, $tokenDialog.selector());
     };
@@ -120,6 +123,73 @@ describe('Channels', () => {
 
         expect(await page.$('.channel-image-upload')).not.toBeNull();
         expect(await page.$('.channel-image-remove')).not.toBeNull();
+
+        await page.keyboard.press('Escape');
+        await waitToDisappear(page, $dialog.selector());
+    });
+
+    it('reopens and hides the existing Channel token', async () => {
+        await page.click(`${card(1)} .channel-actions`);
+        await page.waitForSelector('[role="menu"] .edit', {visible: true});
+        await page.click('[role="menu"] .edit');
+        await waitToDisappear(page, '[role="menu"]');
+
+        const input = '.channel-token-value input';
+        const toggle = '.channel-token-toggle';
+
+        await page.waitForSelector(input, {visible: true});
+
+        expect(await page.$eval(input, (element) => (element as HTMLInputElement).type)).toBe(
+            'password'
+        );
+
+        await page.click(toggle);
+
+        await page.waitForFunction(
+            (selector) => document.querySelector<HTMLInputElement>(selector)?.type === 'text',
+            {},
+            input
+        );
+
+        const originalToken = createdChannelTokens.get('server');
+
+        expect(
+            (await page.$eval(input, (element) => (element as HTMLInputElement).value)) ===
+                originalToken
+        ).toBeTruthy();
+
+        await page.click(toggle);
+
+        expect(await page.$eval(input, (element) => (element as HTMLInputElement).type)).toBe(
+            'password'
+        );
+
+        await page.keyboard.press('Escape');
+        await waitToDisappear(page, $dialog.selector());
+
+        await page.click(`${card(1)} .channel-actions`);
+        await page.waitForSelector('[role="menu"] .edit', {visible: true});
+        await page.click('[role="menu"] .edit');
+        await waitToDisappear(page, '[role="menu"]');
+
+        await page.waitForSelector(input, {visible: true});
+
+        expect(await page.$eval(input, (element) => (element as HTMLInputElement).type)).toBe(
+            'password'
+        );
+
+        await page.click(toggle);
+
+        await page.waitForFunction(
+            (selector) => document.querySelector<HTMLInputElement>(selector)?.type === 'text',
+            {},
+            input
+        );
+
+        expect(
+            (await page.$eval(input, (element) => (element as HTMLInputElement).value)) ===
+                originalToken
+        ).toBeTruthy();
 
         await page.keyboard.press('Escape');
         await waitToDisappear(page, $dialog.selector());

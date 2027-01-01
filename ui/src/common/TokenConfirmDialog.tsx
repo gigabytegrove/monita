@@ -11,17 +11,22 @@ import {copyToClipboard} from '../clipboard';
 
 interface IProps {
     token: string;
+    recoverable?: boolean;
     fClose: VoidFunction;
 }
 
-export const TokenConfirmDialog = ({token, fClose}: IProps) => {
+export const TokenConfirmDialog = ({token, fClose, recoverable = false}: IProps) => {
     const {snackManager} = useStores();
 
     return (
         <Dialog open={true} aria-labelledby="form-dialog-title" id="token-dialog">
             <DialogTitle id="form-dialog-title">Token Confirmation</DialogTitle>
             <DialogContent>
-                <DialogContentText>Your token will only be shown once.</DialogContentText>
+                <DialogContentText>
+                    {recoverable
+                        ? 'You can view or copy this channel token again in Edit Channel.'
+                        : 'Your token will only be shown once.'}
+                </DialogContentText>
                 <span
                     style={{padding: 16}}
                     onClick={(e) => {

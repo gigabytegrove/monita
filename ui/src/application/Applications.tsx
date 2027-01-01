@@ -240,7 +240,11 @@ const Applications = observer(() => {
             </SurfaceCard>
 
             {toShowToken && (
-                <TokenConfirmDialog token={toShowToken} fClose={() => setToShowToken('')} />
+                <TokenConfirmDialog
+                    token={toShowToken}
+                    recoverable
+                    fClose={() => setToShowToken('')}
+                />
             )}
 
             {createDialog && (
@@ -255,6 +259,12 @@ const Applications = observer(() => {
 
             {toUpdateApp && (
                 <UpdateApplicationDialog
+                    tokenChannelId={
+                        !toUpdateApp.internal &&
+                        (currentUser.user.admin || toUpdateApp.ownerId === currentUser.user.id)
+                            ? toUpdateApp.id
+                            : undefined
+                    }
                     fClose={() => setToUpdateApp(undefined)}
                     fOnSubmit={(name, description, defaultPriority, retentionDays, channelType) =>
                         appStore.update({

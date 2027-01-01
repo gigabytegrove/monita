@@ -10,6 +10,7 @@ import (
 
 	"github.com/gigabytegrove/monita/auth"
 	"github.com/gigabytegrove/monita/model"
+	"github.com/gigabytegrove/monita/security"
 	"github.com/gin-gonic/gin"
 	"github.com/h2non/filetype"
 	"gorm.io/gorm"
@@ -30,6 +31,7 @@ type ApplicationDatabase interface {
 
 // The ApplicationAPI provides handlers for managing applications.
 type ApplicationAPI struct {
+	Secrets  *security.SecretStore
 	DB       ApplicationDatabase
 	ImageDir string
 	OnDelete func(uint)
@@ -102,6 +104,8 @@ type ApplicationParams struct {
 //	    schema:
 //	        $ref: "#/definitions/Error"
 func (a *ApplicationAPI) CreateApplication(ctx *gin.Context) {
+	ctx.Header("Cache-Control", "no-store, private")
+	ctx.Header("Pragma", "no-cache")
 	applicationParams := ApplicationParams{}
 	if err := ctx.Bind(&applicationParams); err == nil {
 		if applicationParams.AutoAssign || applicationParams.AllowMemberPost {
@@ -132,12 +136,17 @@ func (a *ApplicationAPI) CreateApplication(ctx *gin.Context) {
 		}
 
 		tokenPublic, tokenPrivate := generateApplicationToken()
+		encrypted, err := a.encryptChannelToken(tokenPrivate)
+		if !successOrAbort(ctx, 500, err) {
+			return
+		}
 		app := model.Application{
 			Name:            applicationParams.Name,
 			Description:     applicationParams.Description,
 			DefaultPriority: applicationParams.DefaultPriority,
 			SortKey:         applicationParams.SortKey,
 			Token:           tokenPublic,
+			TokenEncrypted:  encrypted,
 			UserID:          auth.GetUserID(ctx),
 			Internal:        false,
 			AutoAssign:      applicationParams.AutoAssign,
@@ -366,7 +375,9 @@ func (a *ApplicationAPI) UpdateApplication(ctx *gin.Context) {
 					handleApplicationError(ctx, err)
 					return
 				}
-				ctx.JSON(200, withResolvedImage(app))
+				result := *app
+				result.Token = ""
+				ctx.JSON(200, withResolvedImage(&result))
 			}
 		} else {
 			ctx.AbortWithError(404, fmt.Errorf("app with id %d doesn't exists", id))
@@ -424,6 +435,8 @@ func (a *ApplicationAPI) UpdateApplication(ctx *gin.Context) {
 //	    schema:
 //	        $ref: "#/definitions/Error"
 func (a *ApplicationAPI) UpdateApplicationSecurity(ctx *gin.Context) {
+	ctx.Header("Cache-Control", "no-store, private")
+	ctx.Header("Pragma", "no-cache")
 	withID(ctx, "id", func(id uint) {
 		app, err := a.DB.GetApplicationByID(id)
 		if success := successOrAbort(ctx, 500, err); !success {
@@ -441,16 +454,40 @@ func (a *ApplicationAPI) UpdateApplicationSecurity(ctx *gin.Context) {
 		action := model.SecurityUpdateAction{}
 		response := model.SecurityUpdateActionResponse{}
 		if err := ctx.Bind(&action); err == nil {
+
 			if action.RegenerateToken {
 				tokenPublic, tokenPrivate := generateApplicationToken()
-				app.Token = tokenPublic
+				encrypted, err := a.encryptChannelToken(tokenPrivate)
+				if !successOrAbort(ctx, 500, err) {
+					return
+				}
+
+				db, ok := a.DB.(interface {
+					RotateChannelToken(uint, string, string, string) error
+				})
+				if !ok {
+					ctx.AbortWithError(
+						http.StatusServiceUnavailable,
+						errors.New("channel token rotation unavailable"),
+					)
+					return
+				}
+
+				if err := db.RotateChannelToken(
+					app.ID, app.Token, tokenPublic, encrypted,
+				); err != nil {
+					ctx.AbortWithError(
+						http.StatusConflict,
+						errors.New("channel token changed; retry"),
+					)
+					return
+				}
+
 				response.RegenerateToken = &model.RegenerateTokenResponse{
 					Token: tokenPrivate,
 				}
 			}
-			if success := successOrAbort(ctx, 500, a.DB.UpdateApplication(app)); !success {
-				return
-			}
+
 			ctx.JSON(200, response)
 		}
 	})
@@ -554,7 +591,9 @@ func (a *ApplicationAPI) UploadApplicationImage(ctx *gin.Context) {
 			if success := successOrAbort(ctx, 500, a.DB.UpdateApplication(app)); !success {
 				return
 			}
-			ctx.JSON(200, withResolvedImage(app))
+			result := *app
+			result.Token = ""
+			ctx.JSON(200, withResolvedImage(&result))
 		} else {
 			ctx.AbortWithError(404, fmt.Errorf("app with id %d doesn't exists", id))
 		}
@@ -622,7 +661,9 @@ func (a *ApplicationAPI) RemoveApplicationImage(ctx *gin.Context) {
 				return
 			}
 			os.Remove(a.ImageDir + image)
-			ctx.JSON(200, withResolvedImage(app))
+			result := *app
+			result.Token = ""
+			ctx.JSON(200, withResolvedImage(&result))
 		} else {
 			ctx.AbortWithError(404, fmt.Errorf("app with id %d doesn't exists", id))
 		}

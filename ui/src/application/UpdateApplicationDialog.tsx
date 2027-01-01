@@ -17,7 +17,10 @@ import {
 import {NumberField} from '../common/NumberField';
 import * as config from '../config';
 
+import {ChannelTokenSettings} from './ChannelTokenSettings';
+
 interface IProps {
+    tokenChannelId?: number;
     fClose: VoidFunction;
     fOnSubmit: (
         name: string,
@@ -37,6 +40,7 @@ interface IProps {
 }
 
 export const UpdateApplicationDialog = ({
+    tokenChannelId,
     initialName,
     initialDescription,
     initialDefaultPriority,
@@ -181,6 +185,9 @@ export const UpdateApplicationDialog = ({
                         slotProps={{htmlInput: {min: 0, max: 36500}}}
                         fullWidth
                     />
+                    {tokenChannelId !== undefined && (
+                        <ChannelTokenSettings channelId={tokenChannelId} />
+                    )}
                 </Stack>
             </DialogContent>
             <DialogActions>
