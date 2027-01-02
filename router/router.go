@@ -22,14 +22,13 @@ import (
 	"github.com/gigabytegrove/monita/database"
 	"github.com/gigabytegrove/monita/docs"
 	gerror "github.com/gigabytegrove/monita/error"
+	"github.com/gigabytegrove/monita/location"
 	"github.com/gigabytegrove/monita/model"
 	"github.com/gigabytegrove/monita/operations"
 	"github.com/gigabytegrove/monita/plugin"
 	"github.com/gigabytegrove/monita/security"
 	"github.com/gigabytegrove/monita/ui"
-	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	"github.com/gigabytegrove/monita/location"
 	"github.com/rs/zerolog/log"
 )
 
@@ -162,6 +161,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 		NotifyDeleted: streamHandler.NotifyDeletedClient,
 	}
 	applicationHandler := api.ApplicationAPI{
+		Secrets:  db.Secrets,
 		DB:       db,
 		ImageDir: conf.UploadedImagesDir,
 		OnDelete: func(uint) { automationEngine.ReloadIntegrations() },
@@ -265,7 +265,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 			ctx.Header(header, value)
 		}
 	})
-	g.Use(cors.New(auth.CorsConfig(conf)))
+	g.Use(auth.CorsMiddleware(conf))
 
 	{
 		g.GET("/plugin", authentication.RequireClient, pluginHandler.GetPlugins)
@@ -287,6 +287,7 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 	g.Group("/user").Use(authentication.OptionalAdmin).POST("", userHandler.CreateUser)
 
 	g.POST("/auth/local/login", loginRateLimit, sessionHandler.Login)
+	g.POST("/auth/local/client", loginRateLimit, sessionHandler.LoginClient)
 
 	g.OPTIONS("/*any")
 
@@ -403,6 +404,8 @@ func Create(db *database.GormDatabase, vInfo *model.VersionInfo, conf *config.Co
 		clientAuth.GET("/api/mu/v1/capabilities", monitaCapabilitiesHandler.Get)
 		clientAuth.GET("/api/mu/v1/events", streamHandler.HandleMonitaEvents)
 		clientAuth.POST("/application/:id/typing", monitaPresenceHandler.SetTyping)
+		clientAuth.GET("/application/:id/token", applicationHandler.GetChannelToken)
+		clientAuth.PUT("/application/:id/token", applicationHandler.ImportChannelToken)
 		clientAuth.GET("/stream", streamHandler.Handle)
 		clientAuth.GET("current/user", userHandler.GetCurrentUser)
 		clientAuth.GET("/current/user/mfa/status", mfaHandler.Status)
@@ -575,6 +578,7 @@ func auditAuthentication(db *database.GormDatabase) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		path := ctx.Request.URL.Path
 		isAuthAttempt := path == "/auth/local/login" ||
+			path == "/auth/local/client" ||
 			path == "/auth/ldap/login" ||
 			path == "/auth/passkey/login/verify" ||
 			path == "/auth/oidc/callback"
@@ -605,7 +609,7 @@ func auditAuthentication(db *database.GormDatabase) gin.HandlerFunc {
 			if user, err := db.GetUserByID(*userID); err == nil && user != nil {
 				event.Username = user.Name
 			}
-		} else if path == "/auth/local/login" {
+		} else if path == "/auth/local/login" || path == "/auth/local/client" {
 			if username, _, ok := ctx.Request.BasicAuth(); ok {
 				event.Username = username
 			}

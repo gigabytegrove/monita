@@ -22,6 +22,7 @@ import AttachFile from '@mui/icons-material/AttachFile';
 import * as config from '../config';
 import {IMessage} from '../types';
 import {useStores} from '../stores';
+import MessageImages, {isImageAttachment} from './MessageImages';
 
 const api = (path: string) => config.get('url') + path;
 const reactions = ['👍', '❤️', '👀', '✅', '⚠️'];
@@ -102,11 +103,8 @@ const MessageCollaboration = ({message, onChanged}: Props) => {
 
     const status = collaboration.status || 'open';
     const assignedToMe = collaboration.assignedUserId === currentUser.user.id;
-    const imageAttachments = (collaboration.attachments || []).filter((attachment) =>
-        attachment.contentType.toLowerCase().startsWith('image/')
-    );
     const fileAttachments = (collaboration.attachments || []).filter(
-        (attachment) => !attachment.contentType.toLowerCase().startsWith('image/')
+        (attachment) => !isImageAttachment(attachment)
     );
 
     return (
@@ -213,52 +211,7 @@ const MessageCollaboration = ({message, onChanged}: Props) => {
                     })}
                 </Stack>
 
-                {imageAttachments.length > 0 && (
-                    <Box
-                        sx={{
-                            display: 'grid',
-                            gridTemplateColumns: {
-                                xs: 'repeat(2, minmax(0, 1fr))',
-                                sm: 'repeat(3, minmax(0, 1fr))',
-                            },
-                            gap: 1,
-                            maxWidth: 720,
-                        }}>
-                        {imageAttachments.map((attachment) => {
-                            const src = api(attachment.url.replace(/^\//, ''));
-                            return (
-                                <Box
-                                    key={attachment.id}
-                                    component="a"
-                                    href={src}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Open ${attachment.filename}`}
-                                    sx={{
-                                        display: 'block',
-                                        overflow: 'hidden',
-                                        borderRadius: 1.5,
-                                        border: 1,
-                                        borderColor: 'divider',
-                                        bgcolor: 'action.hover',
-                                    }}>
-                                    <Box
-                                        component="img"
-                                        src={src}
-                                        alt={attachment.filename}
-                                        loading="lazy"
-                                        sx={{
-                                            display: 'block',
-                                            width: '100%',
-                                            maxHeight: 360,
-                                            objectFit: 'contain',
-                                        }}
-                                    />
-                                </Box>
-                            );
-                        })}
-                    </Box>
-                )}
+                <MessageImages attachments={collaboration.attachments} />
 
                 {fileAttachments.length > 0 && (
                     <Stack direction="row" spacing={0.75} useFlexGap sx={{flexWrap: 'wrap'}}>
@@ -365,6 +318,9 @@ const MessageCollaboration = ({message, onChanged}: Props) => {
                                 <Typography sx={{whiteSpace: 'pre-wrap', mt: 0.5}}>
                                     {item.message}
                                 </Typography>
+                                <Box sx={{mt: 1}}>
+                                    <MessageImages attachments={item.collaboration?.attachments} />
+                                </Box>
                             </Box>
                         ))}
                         {thread?.length === 0 && (

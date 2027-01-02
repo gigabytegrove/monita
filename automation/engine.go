@@ -38,6 +38,7 @@ type Database interface {
 	CreateMessageOnce(message *model.Message) (bool, error)
 	DeleteMessageByID(id uint) error
 	GetMessageByID(id uint) (*model.Message, error)
+	EnrichMessageCollaboration(userID uint, messages []*model.Message) error
 	GetApplicationByID(id uint) (*model.Application, error)
 	GetApplicationRecipientUserIDs(applicationID uint) ([]uint, error)
 	GetApplicationMembership(applicationID, userID uint) (*model.ApplicationMembership, error)
@@ -707,6 +708,11 @@ func (e *Engine) runDeferred(now time.Time) {
 			continue
 		}
 		if msg != nil {
+			// Attachments live in their own table. Without them a notification held
+			// by Quiet Hours would arrive without its image.
+			if err := e.db.EnrichMessageCollaboration(item.UserID, []*model.Message{msg}); err != nil {
+				log.Error().Err(err).Uint("message_id", item.MessageID).Msg("Could not load deferred message attachments")
+			}
 			e.notifier.Notify(item.UserID, externalMessage(msg))
 		}
 		if err := e.db.DeleteDeferredNotification(item.UserID, item.MessageID); err != nil {

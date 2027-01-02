@@ -1,3 +1,24 @@
+## 2.0.9 — 2027-01-01
+
+### Recoverable channel tokens
+
+- Authorized channel owners and administrators can reveal, hide and copy existing channel tokens.
+- Newly created and regenerated channel tokens are retained using Monita's encrypted secret store.
+- Previously issued private tokens can be imported after verification against the existing channel credential.
+- Unrecoverable legacy tokens can be explicitly regenerated with a warning that existing integrations must be updated.
+- Revealing or copying tokens does not rotate them.
+- Preserve existing channel identifiers, messages, memberships, permissions and authentication compatibility.
+
+## 2.0.8 — 2026-12-24
+
+### Reliable message images
+
+- Show each message image at a readable size, with an in-page viewer for the full-resolution original.
+- When the browser cannot load an image directly, fetch it through the signed-in connection and embed it as base64. If that also fails, show the reason and a Retry button instead of an empty space.
+- Show images in conversation threads and Advanced Search results, where they were missing.
+- Keep images on notifications that Quiet Hours delivers later.
+- Mark attachment downloads as private so shared proxies do not store camera images.
+
 ## 2.0.6 — 2026-12-06
 
 - Prefer hybrid ML-KEM key establishment in the built-in TLS server, retaining classical interoperability.

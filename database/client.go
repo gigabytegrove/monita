@@ -85,7 +85,8 @@ func (d *GormDatabase) UpdateClientTokensLastUsedAndExpiresAt(tokens []string, t
 		for _, c := range clients {
 			c.LastUsed = t
 			c.PopulateExpiresAt()
-			if err := tx.Save(c).Error; err != nil {
+			// Update only the renewal fields; never recreate a concurrently revoked client or overwrite its elevation/policy.
+			if err := tx.Model(&model.Client{}).Where("id = ? AND token = ? AND expires_after_inactivity_seconds = ? AND (last_used IS NULL OR last_used < ?)", c.ID, c.Token, c.ExpiresAfterInactivitySeconds, t).Updates(map[string]any{"last_used": t, "expires_at": c.ExpiresAt}).Error; err != nil {
 				return err
 			}
 		}

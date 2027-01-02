@@ -871,6 +871,10 @@ func (a *CollaborationAPI) DownloadAttachment(ctx *gin.Context) {
 			disposition = "inline"
 		}
 		ctx.Header("Content-Disposition", disposition+"; filename*=UTF-8''"+urlEncodeFilename(item.Filename))
+		// Attachments are access controlled. Shared proxies must never store them, and
+		// browsers must revalidate so a removed or replaced image is never shown stale.
+		ctx.Header("Cache-Control", "private, no-cache")
+		ctx.Header("X-Content-Type-Options", "nosniff")
 		if item.ContentType != "" {
 			ctx.Header("Content-Type", item.ContentType)
 		}

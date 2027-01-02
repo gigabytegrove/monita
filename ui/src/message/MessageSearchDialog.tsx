@@ -19,6 +19,7 @@ import Save from '@mui/icons-material/Save';
 import * as config from '../config';
 import {IMessage, ISavedMessageSearch} from '../types';
 import {useStores} from '../stores';
+import MessageImages from './MessageImages';
 
 const api = (path: string) => config.get('url') + path;
 
@@ -257,6 +258,11 @@ const MessageSearchDialog = ({open, onClose, initialApplicationId}: Props) => {
                                 <Typography variant="body2" sx={{whiteSpace: 'pre-wrap', mt: 0.75}}>
                                     {message.message}
                                 </Typography>
+                                <Box sx={{mt: 1}}>
+                                    <MessageImages
+                                        attachments={message.collaboration?.attachments}
+                                    />
+                                </Box>
                             </Box>
                         ))}
                     </Stack>

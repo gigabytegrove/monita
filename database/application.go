@@ -173,7 +173,11 @@ func (d *GormDatabase) GetAccessibleApplicationsByUser(userID uint) ([]*model.Ap
 
 // UpdateApplication updates an application.
 func (d *GormDatabase) UpdateApplication(app *model.Application) error {
-	return d.DB.Save(app).Error
+	return d.DB.Model(&model.Application{}).
+		Where("id = ?", app.ID).
+		Select("*").
+		Omit("id", "token", "token_encrypted", "last_used").
+		Updates(app).Error
 }
 
 // UpdateApplicationTokenLastUsed updates the last used time of the application token.

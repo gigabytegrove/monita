@@ -206,7 +206,7 @@ func (a *PasskeyAPI) LoginVerify(ctx *gin.Context) {
 	}
 	sessionMinutes := policy.SessionInactivityMinutes
 	if sessionMinutes <= 0 {
-		sessionMinutes = auth.CookieMaxAge / 60
+		sessionMinutes = model.DefaultSessionInactivityMinutes
 	}
 	elevationMinutes := policy.ElevationMinutes
 	if elevationMinutes <= 0 {
