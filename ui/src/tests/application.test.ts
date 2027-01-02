@@ -22,6 +22,64 @@ const createdChannelTokens = new Map<string, string>();
 
 const card = (id: number) => `.channel-card[data-channel-id="${id}"]`;
 
+const clickWhenReady = async (target: string): Promise<void> => {
+    await page.waitForSelector(target, {visible: true});
+
+    await page.$eval(target, (element) => {
+        element.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest',
+        });
+    });
+
+    await page.waitForFunction(
+        async (selector) => {
+            const candidate = document.querySelector<HTMLElement>(selector);
+
+            if (!candidate || !candidate.isConnected) return false;
+
+            if (candidate.matches(':disabled') || candidate.closest('[aria-disabled="true"]')) {
+                return false;
+            }
+
+            const first = candidate.getBoundingClientRect();
+
+            if (first.width <= 0 || first.height <= 0) return false;
+
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+            if (!candidate.isConnected) return false;
+
+            const second = candidate.getBoundingClientRect();
+
+            if (
+                Math.abs(first.x - second.x) > 0.5 ||
+                Math.abs(first.y - second.y) > 0.5 ||
+                Math.abs(first.width - second.width) > 0.5 ||
+                Math.abs(first.height - second.height) > 0.5
+            ) {
+                return false;
+            }
+
+            const x = second.left + second.width / 2;
+            const y = second.top + second.height / 2;
+
+            if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) {
+                return false;
+            }
+
+            const hit = document.elementFromPoint(x, y);
+
+            return hit !== null && (hit === candidate || candidate.contains(hit));
+        },
+        {timeout: 30000},
+        target
+    );
+
+    // Use a real browser mouse interaction, not a synthetic DOM click.
+    await page.click(target);
+};
+
 const waitForChannel =
     (id: number, name: string, description: string): (() => Promise<void>) =>
     async () => {
@@ -32,9 +90,9 @@ const waitForChannel =
 const updateChannel =
     (id: number, data: {name?: string; description?: string}): (() => Promise<void>) =>
     async () => {
-        await page.click(`${card(id)} .channel-actions`);
+        await clickWhenReady(`${card(id)} .channel-actions`);
         await page.waitForSelector('[role="menu"] .edit', {visible: true});
-        await page.click('[role="menu"] .edit');
+        await clickWhenReady('[role="menu"] .edit');
         await waitToDisappear(page, '[role="menu"]');
         await page.waitForSelector($dialog.selector(), {visible: true});
 
@@ -49,25 +107,25 @@ const updateChannel =
             await page.type(descSelector, data.description);
         }
 
-        await page.click($dialog.button('.update'));
+        await clickWhenReady($dialog.button('.update'));
         await waitToDisappear(page, $dialog.selector());
     };
 
 const createChannel =
     (name: string, description: string): (() => Promise<void>) =>
     async () => {
-        await page.click('#create-app');
+        await clickWhenReady('#create-app');
         await page.waitForSelector($dialog.selector());
         await page.type($dialog.input('.name'), name);
         await page.type($dialog.textarea('.description'), description);
-        await page.click($dialog.button('.create'));
+        await clickWhenReady($dialog.button('.create'));
         await waitToDisappear(page, $dialog.selector());
 
         await page.waitForSelector($tokenDialog.p('.token'));
         const token = await innerText(page, $tokenDialog.p('.token'));
         expect(token.startsWith('gtfya.')).toBeTruthy();
         createdChannelTokens.set(name, token);
-        await page.click($tokenDialog.button('.finish'));
+        await clickWhenReady($tokenDialog.button('.finish'));
         await waitToDisappear(page, $tokenDialog.selector());
     };
 
@@ -75,7 +133,7 @@ describe('Channels', () => {
     it('does login', async () => await auth.login(page));
 
     it('navigates to Channels', async () => {
-        await page.click('#navigate-apps');
+        await clickWhenReady('#navigate-apps');
         await waitForExists(page, selector.heading(), 'Channels');
     });
 
@@ -88,7 +146,7 @@ describe('Channels', () => {
     });
 
     it('shows Channel image controls when creating a Channel', async () => {
-        await page.click('#create-app');
+        await clickWhenReady('#create-app');
         await page.waitForSelector($dialog.selector(), {visible: true});
 
         expect(await page.$('.channel-image-upload')).not.toBeNull();
@@ -115,9 +173,9 @@ describe('Channels', () => {
     });
 
     it('shows Channel image controls in the editor', async () => {
-        await page.click(`${card(1)} .channel-actions`);
+        await clickWhenReady(`${card(1)} .channel-actions`);
         await page.waitForSelector('[role="menu"] .edit', {visible: true});
-        await page.click('[role="menu"] .edit');
+        await clickWhenReady('[role="menu"] .edit');
         await waitToDisappear(page, '[role="menu"]');
         await page.waitForSelector($dialog.selector(), {visible: true});
 
@@ -129,9 +187,9 @@ describe('Channels', () => {
     });
 
     it('reopens and hides the existing Channel token', async () => {
-        await page.click(`${card(1)} .channel-actions`);
+        await clickWhenReady(`${card(1)} .channel-actions`);
         await page.waitForSelector('[role="menu"] .edit', {visible: true});
-        await page.click('[role="menu"] .edit');
+        await clickWhenReady('[role="menu"] .edit');
         await waitToDisappear(page, '[role="menu"]');
 
         const input = '.channel-token-value input';
@@ -143,7 +201,7 @@ describe('Channels', () => {
             'password'
         );
 
-        await page.click(toggle);
+        await clickWhenReady(toggle);
 
         await page.waitForFunction(
             (selector) => document.querySelector<HTMLInputElement>(selector)?.type === 'text',
@@ -158,7 +216,13 @@ describe('Channels', () => {
                 originalToken
         ).toBeTruthy();
 
-        await page.click(toggle);
+        await clickWhenReady(toggle);
+
+        await page.waitForFunction(
+            (selector) => document.querySelector<HTMLInputElement>(selector)?.type === 'password',
+            {},
+            input
+        );
 
         expect(await page.$eval(input, (element) => (element as HTMLInputElement).type)).toBe(
             'password'
@@ -167,9 +231,9 @@ describe('Channels', () => {
         await page.keyboard.press('Escape');
         await waitToDisappear(page, $dialog.selector());
 
-        await page.click(`${card(1)} .channel-actions`);
+        await clickWhenReady(`${card(1)} .channel-actions`);
         await page.waitForSelector('[role="menu"] .edit', {visible: true});
-        await page.click('[role="menu"] .edit');
+        await clickWhenReady('[role="menu"] .edit');
         await waitToDisappear(page, '[role="menu"]');
 
         await page.waitForSelector(input, {visible: true});
@@ -178,7 +242,7 @@ describe('Channels', () => {
             'password'
         );
 
-        await page.click(toggle);
+        await clickWhenReady(toggle);
 
         await page.waitForFunction(
             (selector) => document.querySelector<HTMLInputElement>(selector)?.type === 'text',
@@ -208,36 +272,34 @@ describe('Channels', () => {
     });
 
     it('regenerates Channel token', async () => {
-        await page.click(`${card(1)} .channel-actions`);
+        await clickWhenReady(`${card(1)} .channel-actions`);
         await page.waitForSelector('[role="menu"] .regenerate-token', {visible: true});
-        await page.click('[role="menu"] .regenerate-token');
+        await clickWhenReady('[role="menu"] .regenerate-token');
         await waitToDisappear(page, '[role="menu"]');
         await page.waitForSelector(selector.$confirmDialog.selector());
         const elevationPassword = '.confirm-dialog .elevation-password input';
         if (await page.$(elevationPassword)) {
             await page.type(elevationPassword, 'admin');
-            await page.click('.confirm-dialog .elevation-submit');
+            await clickWhenReady('.confirm-dialog .elevation-submit');
         }
         await page.waitForSelector(selector.$confirmDialog.button('.confirm'));
-        await page.click(selector.$confirmDialog.button('.confirm'));
+        await clickWhenReady(selector.$confirmDialog.button('.confirm'));
         await waitToDisappear(page, selector.$confirmDialog.selector());
 
         await page.waitForSelector($tokenDialog.p('.token'));
         const token = await innerText(page, $tokenDialog.p('.token'));
         expect(token.startsWith('gtfya.')).toBeTruthy();
-        await page.click($tokenDialog.button('.finish'));
+        await clickWhenReady($tokenDialog.button('.finish'));
         await waitToDisappear(page, $tokenDialog.selector());
     });
 
     it('deletes Channel', async () => {
-        await page.$eval(`${card(2)} .channel-actions`, (element) =>
-            (element as HTMLElement).click()
-        );
+        await clickWhenReady(`${card(2)} .channel-actions`);
         await page.waitForSelector('[role="menu"] .delete', {visible: true});
-        await page.click('[role="menu"] .delete');
+        await clickWhenReady('[role="menu"] .delete');
         await waitToDisappear(page, '[role="menu"]');
         await page.waitForSelector(selector.$confirmDialog.selector());
-        await page.click(selector.$confirmDialog.button('.confirm'));
+        await clickWhenReady(selector.$confirmDialog.button('.confirm'));
     });
 
     it('has deleted Channel', async () => {
@@ -245,5 +307,10 @@ describe('Channels', () => {
         expect(await count(page, '.channel-card')).toBe(2);
     });
 
-    it('does logout', async () => await auth.logout(page));
+    it('does logout', async () => {
+        await clickWhenReady('#user-menu-button');
+        await clickWhenReady('#logout');
+        await waitForExists(page, selector.heading(), 'Sign in');
+        expect(page.url()).toContain('/login');
+    });
 });
