@@ -21,6 +21,10 @@
 </p>
 <!-- GIGABYTE GROVE REPOSITORY BADGES END -->
 
+[![Join the Gigabyte Grove Discord](https://img.shields.io/badge/Discord-Join%20Our%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/6Nvbc5cjtj)
+
+**Join the Gigabyte Grove community.** Join our [official Discord community](https://discord.gg/6Nvbc5cjtj) to get faster help, connect with other users and developers, suggest features, test upcoming releases, and contribute to the development and continued support of this project.
+
 Monita is a self-hosted notification and messaging platform for people, teams, home automation, and connected systems. It combines shared Channels, chat, automation, integrations, and multi-user administration in one platform.
 
 > Monita retains selected legacy protocol routes and identifiers where required for existing clients and non-destructive upgrades.
