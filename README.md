@@ -31,12 +31,20 @@ Monita is a self-hosted notification and messaging platform for people, teams, h
 
 ## Current release
 
-**Latest published stable server release: [v2.0.1](https://github.com/gigabytegrove/monita/releases/tag/v2.0.1)** (published October 14, 2026). The current development branch may contain changes not yet included in that release. Android builds have a separate test track and release schedule; do not assume server and Android version numbers match.
+Monita and its companion projects maintain independent release schedules. The badges below automatically reflect the latest published stable releases.
 
-Companion projects:
+| Project | Latest stable release |
+| --- | --- |
+| Monita Server | [![Latest server release](https://img.shields.io/github/v/release/gigabytegrove/monita?style=flat&label=Server)](https://github.com/gigabytegrove/monita/releases/latest) |
+| Monita for Android | [![Latest Android release](https://img.shields.io/github/v/release/gigabytegrove/monita-android?style=flat&label=Android)](https://github.com/gigabytegrove/monita-android/releases/latest) |
+| Monita for Home Assistant | [![Latest Home Assistant release](https://img.shields.io/github/v/release/gigabytegrove/monita-ha?style=flat&label=Home%20Assistant)](https://github.com/gigabytegrove/monita-ha/releases/latest) |
 
-- [Monita for Android](https://github.com/gigabytegrove/monita-android) — native Android client; latest published APK: **0.3.17** (0.3.19 is under development)
-- [Monita for Home Assistant](https://github.com/gigabytegrove/monita-ha) — HACS-compatible Home Assistant integration; latest published release: **[2.0.1](https://github.com/gigabytegrove/monita-ha/releases/tag/v2.0.1)**
+### Companion projects
+
+- [Monita for Android](https://github.com/gigabytegrove/monita-android) — native Android client for notifications, messaging, and shared Channels.
+- [Monita for Home Assistant](https://github.com/gigabytegrove/monita-ha) — HACS-compatible Home Assistant integration for notifications and automation.
+
+Development branches may contain changes not yet included in published releases. Server, Android, and Home Assistant version numbers are independent.
 
 Release-specific changes are tracked in [CHANGELOG.md](CHANGELOG.md). Installation and update instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
